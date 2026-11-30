@@ -313,7 +313,7 @@
 
     function lampArtwork(instanceId) {
         return `
-            <svg class="staff-lamp-art" viewBox="0 0 760 590" role="group" aria-label="Desk lamp with a pull chain">
+            <svg class="staff-lamp-art" viewBox="0 0 785 768" role="group" aria-label="Desk lamp with a pull chain">
                 <defs>
                     <linearGradient id="lamp-metal-${instanceId}" x1="0" y1="0" x2="1" y2="1">
                         <stop offset="0" stop-color="#6f5131"/>
@@ -321,23 +321,6 @@
                         <stop offset=".42" stop-color="#8f5c27"/>
                         <stop offset=".62" stop-color="#f8d78a"/>
                         <stop offset="1" stop-color="#68451f"/>
-                    </linearGradient>
-                    <linearGradient id="lamp-black-${instanceId}" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0" stop-color="#403831"/>
-                        <stop offset=".28" stop-color="#171514"/>
-                        <stop offset=".62" stop-color="#302b27"/>
-                        <stop offset="1" stop-color="#090909"/>
-                    </linearGradient>
-                    <linearGradient id="lamp-shade-${instanceId}" x1=".15" y1="0" x2=".8" y2="1">
-                        <stop offset="0" stop-color="#57504a"/>
-                        <stop offset=".16" stop-color="#211e1c"/>
-                        <stop offset=".57" stop-color="#090909"/>
-                        <stop offset=".86" stop-color="#29231e"/>
-                        <stop offset="1" stop-color="#080808"/>
-                    </linearGradient>
-                    <linearGradient id="lamp-interior-${instanceId}" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0" stop-color="#fff5dc"/>
-                        <stop offset="1" stop-color="#c89143"/>
                     </linearGradient>
                     <linearGradient id="lamp-beam-${instanceId}" x1="0" y1="0" x2="1" y2=".1">
                         <stop offset="0" stop-color="#ffc75f" stop-opacity=".5"/>
@@ -348,69 +331,78 @@
                         <stop offset=".48" stop-color="#ffc75f" stop-opacity=".14"/>
                         <stop offset="1" stop-color="#ffc75f" stop-opacity="0"/>
                     </linearGradient>
+                    <linearGradient id="lamp-off-cover-${instanceId}" gradientUnits="userSpaceOnUse"
+                        x1="510" y1="0" x2="625" y2="0">
+                        <stop offset="0" stop-color="#000" stop-opacity="0"/>
+                        <stop offset=".35" stop-color="#000" stop-opacity=".76"/>
+                        <stop offset=".78" stop-color="#000" stop-opacity=".99"/>
+                        <stop offset="1" stop-color="#000" stop-opacity="1"/>
+                    </linearGradient>
+                    <filter id="lamp-off-cover-soft-${instanceId}" x="-35%" y="-35%" width="170%" height="170%">
+                        <feGaussianBlur stdDeviation="44"/>
+                    </filter>
                     <radialGradient id="lamp-glow-${instanceId}">
-                        <stop offset="0" stop-color="#ffc75f" stop-opacity=".3"/>
+                        <stop offset="0" stop-color="#ffc75f" stop-opacity=".36"/>
                         <stop offset="1" stop-color="#ffc75f" stop-opacity="0"/>
                     </radialGradient>
                     <filter id="lamp-soft-glow-${instanceId}" x="-40%" y="-30%" width="180%" height="180%">
-                        <feGaussianBlur stdDeviation="13"/>
+                        <feGaussianBlur stdDeviation="18"/>
+                    </filter>
+                    <radialGradient id="lamp-head-halo-${instanceId}">
+                        <stop offset="0" stop-color="#ffe1a0" stop-opacity="0"/>
+                        <stop offset=".34" stop-color="#ffc75f" stop-opacity=".06"/>
+                        <stop offset=".48" stop-color="#ffc75f" stop-opacity=".24"/>
+                        <stop offset=".62" stop-color="#ffc75f" stop-opacity=".34"/>
+                        <stop offset=".84" stop-color="#ffc75f" stop-opacity=".16"/>
+                        <stop offset="1" stop-color="#ffc75f" stop-opacity="0"/>
+                    </radialGradient>
+                    <filter id="lamp-head-halo-soft-${instanceId}" x="-35%" y="-35%" width="170%" height="170%">
+                        <feGaussianBlur stdDeviation="24"/>
                     </filter>
                 </defs>
-                <ellipse class="staff-lamp-ambient-glow" cx="512" cy="324" rx="310" ry="206"
+                <ellipse class="staff-lamp-ambient-glow" cx="624" cy="396" rx="310" ry="230"
                     fill="url(#lamp-glow-${instanceId})" filter="url(#lamp-soft-glow-${instanceId})"/>
-                <ellipse class="staff-lamp-floor-glow" cx="560" cy="480" rx="210" ry="78"
+                <ellipse class="staff-lamp-floor-glow" cx="268" cy="697" rx="258" ry="88"
                     fill="url(#lamp-glow-${instanceId})" filter="url(#lamp-soft-glow-${instanceId})"/>
-                <path class="staff-lamp-beam" d="M566 263 L760 315 L760 494 L566 301 Z"
+                <path class="staff-lamp-beam" d="M470 228 C524 204 604 158 670 134 C699 205 747 268 785 310 L785 705 C694 611 564 417 470 228Z"
                     fill="url(#lamp-beam-${instanceId})" filter="url(#lamp-soft-glow-${instanceId})"/>
-                <path class="staff-lamp-beam staff-lamp-beam-ray" d="M558 270 L760 323 L760 344 L560 289Z"
+                <path class="staff-lamp-beam staff-lamp-beam-ray" d="M650 142 C705 159 755 195 785 229 L785 274 C738 231 690 194 636 165Z"
                     fill="url(#lamp-beam-core-${instanceId})"/>
-                <path class="staff-lamp-beam staff-lamp-beam-ray" d="M562 290 L760 412 L760 439 L562 306Z"
+                <path class="staff-lamp-beam staff-lamp-beam-ray" d="M566 179 C637 198 719 268 785 365 L785 414 C708 309 631 229 552 205Z"
                     fill="url(#lamp-beam-core-${instanceId})"/>
+                <path class="staff-lamp-beam staff-lamp-beam-ray" d="M480 223 C563 243 675 344 785 502 L785 551 C673 400 563 278 475 247Z"
+                    fill="url(#lamp-beam-core-${instanceId})"/>
+                <image class="staff-lamp-photo" href="assets/florea-anglepoise-lamp.png"
+                    x="0" y="0" width="785" height="768" preserveAspectRatio="none" aria-hidden="true"/>
+                <g class="staff-lamp-off-cover" aria-hidden="true" fill="#000">
+                    <path d="M610 198 C675 208 744 236 785 265 L785 705 C700 610 596 441 485 320 C535 286 579 238 610 198Z"
+                        fill="url(#lamp-off-cover-${instanceId})"
+                        filter="url(#lamp-off-cover-soft-${instanceId})"/>
+                    <ellipse cx="570" cy="183" rx="62" ry="19" transform="rotate(-26 570 183)"/>
+                </g>
+                <circle class="staff-lamp-head-glow" cx="563" cy="165" r="175"
+                    fill="url(#lamp-head-halo-${instanceId})" filter="url(#lamp-head-halo-soft-${instanceId})"/>
                 <g class="staff-lamp-particles" aria-hidden="true">
-                    <circle class="staff-lamp-particle" cx="598" cy="329" r="2.5"/>
-                    <circle class="staff-lamp-particle" cx="635" cy="350" r="1.8"/>
-                    <circle class="staff-lamp-particle" cx="683" cy="369" r="2.2"/>
-                    <circle class="staff-lamp-particle" cx="720" cy="402" r="1.7"/>
-                    <circle class="staff-lamp-particle" cx="618" cy="414" r="2"/>
-                    <circle class="staff-lamp-particle" cx="671" cy="438" r="2.5"/>
-                    <circle class="staff-lamp-particle" cx="744" cy="365" r="1.8"/>
-                    <circle class="staff-lamp-particle" cx="579" cy="381" r="1.6"/>
+                    <circle class="staff-lamp-particle" cx="610" cy="338" r="2.5"/>
+                    <circle class="staff-lamp-particle" cx="654" cy="372" r="1.8"/>
+                    <circle class="staff-lamp-particle" cx="701" cy="407" r="2.2"/>
+                    <circle class="staff-lamp-particle" cx="747" cy="449" r="1.7"/>
+                    <circle class="staff-lamp-particle" cx="622" cy="434" r="2"/>
+                    <circle class="staff-lamp-particle" cx="680" cy="478" r="2.5"/>
+                    <circle class="staff-lamp-particle" cx="759" cy="378" r="1.8"/>
+                    <circle class="staff-lamp-particle" cx="582" cy="393" r="1.6"/>
                 </g>
-                <ellipse cx="305" cy="510" rx="148" ry="21" fill="#050505" opacity=".8"/>
-                <path d="M207 475 Q207 458 226 454 L385 454 Q405 458 405 475 L393 509 Q390 518 374 519 L238 519 Q222 517 219 508Z"
-                    fill="url(#lamp-black-${instanceId})" stroke="url(#lamp-metal-${instanceId})" stroke-width="4"/>
-                <ellipse cx="305" cy="472" rx="98" ry="18" fill="#37302a" stroke="url(#lamp-metal-${instanceId})" stroke-width="4"/>
-                <path d="M277 460 L285 424 Q305 414 325 424 L334 460Z" fill="url(#lamp-metal-${instanceId})"/>
-                <path d="M296 430 L320 399 L344 413 L322 450Z" fill="url(#lamp-black-${instanceId})" stroke="#72572f" stroke-width="4"/>
-                <path d="M328 405 L256 291 L276 276 L351 394Z" fill="url(#lamp-black-${instanceId})" stroke="#70542e" stroke-width="4"/>
-                <path d="M262 286 L394 165 L413 184 L278 302Z" fill="url(#lamp-black-${instanceId})" stroke="#70542e" stroke-width="4"/>
-                <g fill="url(#lamp-metal-${instanceId})" stroke="#543716" stroke-width="3">
-                    <circle cx="337" cy="407" r="22"/><circle cx="267" cy="289" r="19"/><circle cx="404" cy="175" r="18"/>
-                </g>
-                <g fill="#f3d486" opacity=".72">
-                    <circle cx="330" cy="399" r="5"/><circle cx="260" cy="282" r="4"/><circle cx="397" cy="169" r="4"/>
-                </g>
-                <path d="M386 178 Q388 128 435 112 Q483 97 517 130 L540 157 L465 208Z"
-                    fill="url(#lamp-black-${instanceId})" stroke="#80613a" stroke-width="4"/>
-                <path d="M415 186 Q433 128 486 134 Q541 140 566 196 L590 252 L461 312 Q431 275 416 222 Q411 204 415 186Z"
-                    fill="url(#lamp-shade-${instanceId})" stroke="#927047" stroke-width="4"/>
-                <path d="M432 192 Q448 151 486 151" fill="none" stroke="#8f8271" stroke-opacity=".35" stroke-width="5"/>
-                <ellipse cx="527" cy="282" rx="75" ry="22" transform="rotate(-25 527 282)"
-                    fill="url(#lamp-interior-${instanceId})" stroke="#bc945a" stroke-width="5"/>
-                <ellipse cx="527" cy="282" rx="62" ry="14" transform="rotate(-25 527 282)"
-                    fill="#39291c" opacity=".65"/>
-                <ellipse cx="527" cy="282" rx="21" ry="8" transform="rotate(-25 527 282)"
-                    fill="#fff1d2" class="staff-lamp-bulb"/>
-                <path d="M532 292 L532 416" class="staff-lamp-chain-shadow" data-chain-shadow/>
+                <ellipse class="staff-lamp-bulb" cx="548" cy="178" rx="40" ry="25"
+                    fill="url(#lamp-glow-${instanceId})" filter="url(#lamp-soft-glow-${instanceId})"/>
+                <path d="M391 147 L391 347" class="staff-lamp-chain-shadow" data-chain-shadow/>
                 <g class="staff-lamp-pull-chain" data-pull-chain tabindex="0" role="button"
                     aria-label="Tap or pull lamp chain to show staff login" aria-pressed="false">
-                    <path data-chain-hit d="M528 292 L528 416" />
-                    <path data-chain-string d="M528 292 L528 416" />
+                    <path data-chain-hit d="M400 147 L400 347" />
+                    <path data-chain-string d="M400 147 L400 347" />
                     <g data-chain-links></g>
-                    <circle data-chain-ball cx="528" cy="416" r="11"/>
-                    <circle data-chain-ball-highlight cx="525" cy="413" r="3"/>
+                    <circle data-chain-ball cx="400" cy="347" r="15"/>
+                    <circle data-chain-ball-highlight cx="396" cy="343" r="4"/>
                 </g>
-                <path d="M241 484 Q305 499 370 484" fill="none" stroke="#f4d18a" stroke-opacity=".48" stroke-width="2"/>
             </svg>`;
     }
 
@@ -463,8 +455,8 @@
         });
         ball.style.fill = `url(#lamp-metal-${instanceId})`;
 
-        const anchor = { x: 528, y: 292 };
-        const restingLength = 124;
+        const anchor = { x: 400, y: 147 };
+        const restingLength = 200;
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let isOn = false;
         let isDragging = false;
@@ -498,7 +490,7 @@
             const pathData = `M ${anchor.x} ${anchor.y} Q ${controlX} ${controlY} ${endX} ${endY}`;
             chainString.setAttribute('d', pathData);
             hitLine.setAttribute('d', pathData);
-            chainShadow.setAttribute('d', `M ${anchor.x + 4} ${anchor.y} Q ${controlX + 4} ${controlY} ${endX + 4} ${endY}`);
+            chainShadow.setAttribute('d', `M ${anchor.x - 9} ${anchor.y} Q ${controlX - 9} ${controlY} ${endX - 9} ${endY}`);
 
             links.forEach((link, index) => {
                 const t = (index + 1) / (links.length + 1);

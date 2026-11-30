@@ -8344,6 +8344,7 @@ body.customer-view #qr-landing .customer-featured-card__price {
         radial-gradient(ellipse at 50% 40%, #211b17 0, #100e0d 62%, #080808 100%);
 }
 
+body.admin-view #admin-login > div:first-child,
 #admin-login > div:first-child,
 #cashier-login > div:first-child {
     background:
@@ -8376,10 +8377,33 @@ body.customer-view #qr-landing .customer-featured-card__price {
 
 .staff-lamp-art {
     display: block;
-    width: min(100%, 760px);
+    width: min(100%, 640px);
     height: auto;
     overflow: visible;
     filter: drop-shadow(0 22px 28px rgba(0, 0, 0, .28));
+    mix-blend-mode: screen;
+}
+
+.staff-lamp-photo {
+    opacity: .9;
+    filter: brightness(.82) saturate(.9);
+    pointer-events: none;
+    transition: opacity .65s ease, filter .65s ease;
+}
+
+.staff-lamp-off-cover {
+    opacity: 1;
+    pointer-events: none;
+    transition: opacity .55s ease;
+}
+
+.staff-login-stage.is-on .staff-lamp-off-cover {
+    opacity: 0;
+}
+
+.staff-login-stage.is-on .staff-lamp-photo {
+    opacity: 1;
+    filter: brightness(1.08) saturate(1.12);
 }
 
 .staff-lamp-beam,
@@ -8389,9 +8413,18 @@ body.customer-view #qr-landing .customer-featured-card__price {
     transition: opacity .55s ease, filter .55s ease;
 }
 
+.staff-lamp-head-glow {
+    opacity: 0;
+    transition: opacity .75s ease;
+}
+
 .staff-login-stage.is-on .staff-lamp-beam,
 .staff-login-stage.is-on .staff-lamp-floor-glow,
 .staff-login-stage.is-on .staff-lamp-bulb {
+    opacity: 1;
+}
+
+.staff-login-stage.is-on .staff-lamp-head-glow {
     opacity: 1;
 }
 
@@ -8403,13 +8436,23 @@ body.customer-view #qr-landing .customer-featured-card__price {
 .staff-login-stage.is-startup-flicker .staff-lamp-beam,
 .staff-login-stage.is-startup-flicker .staff-lamp-floor-glow,
 .staff-login-stage.is-startup-flicker .staff-lamp-ambient-glow,
+.staff-login-stage.is-startup-flicker .staff-lamp-head-glow,
 .staff-login-stage.is-startup-flicker .staff-lamp-bulb {
     animation: staff-lamp-startup-flicker 2.1s steps(1, end) both;
+}
+
+.staff-login-stage.is-startup-flicker .staff-lamp-off-cover {
+    animation: staff-lamp-startup-cover-flicker 2.1s steps(1, end) both;
 }
 
 @keyframes staff-lamp-startup-flicker {
     0%, 10%, 19%, 32%, 49%, 62%, 79%, 91%, 100% { opacity: 0; }
     4%, 15%, 25%, 42%, 55%, 71%, 86% { opacity: 1; }
+}
+
+@keyframes staff-lamp-startup-cover-flicker {
+    0%, 10%, 19%, 32%, 49%, 62%, 79%, 91%, 100% { opacity: 1; }
+    4%, 15%, 25%, 42%, 55%, 71%, 86% { opacity: 0; }
 }
 
 .staff-lamp-pull-chain {
@@ -8437,8 +8480,10 @@ body.customer-view #qr-landing .customer-featured-card__price {
 
 .staff-lamp-chain-shadow {
     fill: none;
-    stroke: rgba(0, 0, 0, .5);
-    stroke-width: 6;
+    stroke: rgba(0, 0, 0, .82);
+    stroke-linecap: round;
+    stroke-width: 11;
+    filter: blur(2px);
 }
 
 [data-chain-hit] {
@@ -8474,7 +8519,7 @@ body.customer-view #qr-landing .customer-featured-card__price {
     display: grid;
     justify-items: center;
     gap: 7px;
-    margin-top: -22px;
+    margin-top: 0;
     color: rgba(250, 233, 206, .74);
     font-size: 13px;
     line-height: 1.5;
@@ -8543,6 +8588,7 @@ body.customer-view #qr-landing .customer-featured-card__price {
 .staff-login-panel {
     position: absolute;
     z-index: 2;
+    isolation: isolate;
     top: 50%;
     right: 0;
     width: min(38%, 430px);
@@ -8555,6 +8601,30 @@ body.customer-view #qr-landing .customer-featured-card__price {
         opacity .48s ease,
         transform .48s cubic-bezier(.2, .75, .25, 1),
         visibility 0s linear .48s;
+}
+
+.staff-login-panel::before {
+    position: absolute;
+    z-index: 0;
+    inset: -42px;
+    border-radius: 50%;
+    background:
+        radial-gradient(ellipse at 18% 44%, rgba(255, 195, 103, .23), transparent 66%),
+        radial-gradient(ellipse at 54% 54%, rgba(211, 134, 54, .12), transparent 74%);
+    content: "";
+    filter: blur(20px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .6s ease;
+}
+
+.staff-login-stage.is-on .staff-login-panel::before {
+    opacity: 1;
+}
+
+.staff-login-stage.is-closing .staff-login-panel::before {
+    opacity: 0;
+    transition-delay: 1.5s;
 }
 
 .staff-login-stage.is-on .staff-login-panel {
@@ -8588,6 +8658,8 @@ body.customer-view #qr-landing .customer-featured-card__price {
 }
 
 .staff-login-panel .cashier-login-card {
+    position: relative;
+    z-index: 1;
     margin: 0 auto;
 }
 
@@ -8689,7 +8761,7 @@ body.customer-view #qr-landing .customer-featured-card__price {
     }
 
     .staff-lamp-instruction {
-        margin-top: -10px;
+        margin-top: 0;
         font-size: 12px;
     }
 
@@ -8727,11 +8799,11 @@ body.customer-view #qr-landing .customer-featured-card__price {
     }
 
     .staff-lamp-art {
-        width: min(100%, calc((100dvh - 92px) * 1.29), 640px);
+        width: min(100%, calc((100dvh - 160px) * 1.02), 560px);
     }
 
     .staff-lamp-instruction {
-        margin-top: -12px;
+        margin-top: 0;
         font-size: 12px;
     }
 
@@ -8985,7 +9057,7 @@ body.customer-view #qr-landing .customer-featured-card__price {
 
     #admin-login .staff-login-stage.is-on .staff-lamp-instruction {
         max-width: 200px;
-        margin-top: -5px;
+        margin-top: 0;
         font-size: 10px;
         line-height: 1.25;
     }
@@ -9129,11 +9201,13 @@ body.customer-view #qr-landing .customer-featured-card__price {
 .staff-login-panel::before {
     position: absolute;
     z-index: -1;
-    inset: -34px;
-    border-radius: 36px;
-    background: radial-gradient(ellipse at 2% 48%, rgba(255, 191, 83, .22), rgba(228, 157, 50, .08) 36%, transparent 72%);
+    inset: -90px -64px -90px -245px;
+    border-radius: 50%;
+    background:
+        radial-gradient(ellipse at 20% 50%, rgba(255, 205, 126, .52), rgba(247, 181, 96, .34) 30%, rgba(228, 157, 50, .2) 57%, transparent 82%),
+        radial-gradient(ellipse at 82% 50%, rgba(255, 196, 103, .34), transparent 70%);
     content: "";
-    filter: blur(20px);
+    filter: blur(32px);
     opacity: 0;
     pointer-events: none;
     transition: opacity .9s ease;
@@ -9141,6 +9215,20 @@ body.customer-view #qr-landing .customer-featured-card__price {
 
 .staff-login-stage.is-on .staff-login-panel::before {
     opacity: 1;
+}
+
+#admin-login .staff-login-stage.is-on .staff-login-panel .cashier-login-card,
+#cashier-login .staff-login-stage.is-on .staff-login-panel .cashier-login-card {
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .42), 0 0 44px rgba(221, 175, 91, .24), 0 0 90px rgba(255, 184, 81, .16), inset 0 0 40px rgba(255, 195, 103, .07);
+}
+
+@media (max-width: 760px) {
+    .staff-login-panel::before {
+        inset: -58px -28px;
+        background:
+            radial-gradient(ellipse at 50% 0%, rgba(255, 205, 126, .44), rgba(247, 181, 96, .26) 38%, transparent 76%),
+            radial-gradient(ellipse at 50% 62%, rgba(228, 157, 50, .22), transparent 78%);
+    }
 }
 
 .staff-lamp-ambient-glow {
@@ -9256,6 +9344,7 @@ body.customer-view #qr-landing .customer-featured-card__price {
     .staff-role-option,
     .staff-login-panel::before,
     .staff-lamp-ambient-glow,
+    .staff-lamp-head-glow,
     .staff-lamp-beam,
     .staff-lamp-particles {
         transition-duration: .01ms;
