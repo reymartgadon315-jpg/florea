@@ -34,6 +34,11 @@
                         <stop offset="0" stop-color="#ffc75f" stop-opacity=".5"/>
                         <stop offset="1" stop-color="#ffc75f" stop-opacity="0"/>
                     </linearGradient>
+                    <linearGradient id="lamp-beam-core-${instanceId}" x1="0" y1="0" x2="1" y2=".1">
+                        <stop offset="0" stop-color="#ffe2a0" stop-opacity=".36"/>
+                        <stop offset=".48" stop-color="#ffc75f" stop-opacity=".14"/>
+                        <stop offset="1" stop-color="#ffc75f" stop-opacity="0"/>
+                    </linearGradient>
                     <radialGradient id="lamp-glow-${instanceId}">
                         <stop offset="0" stop-color="#ffc75f" stop-opacity=".3"/>
                         <stop offset="1" stop-color="#ffc75f" stop-opacity="0"/>
@@ -42,10 +47,26 @@
                         <feGaussianBlur stdDeviation="13"/>
                     </filter>
                 </defs>
+                <ellipse class="staff-lamp-ambient-glow" cx="512" cy="324" rx="310" ry="206"
+                    fill="url(#lamp-glow-${instanceId})" filter="url(#lamp-soft-glow-${instanceId})"/>
                 <ellipse class="staff-lamp-floor-glow" cx="560" cy="480" rx="210" ry="78"
                     fill="url(#lamp-glow-${instanceId})" filter="url(#lamp-soft-glow-${instanceId})"/>
                 <path class="staff-lamp-beam" d="M566 263 L760 315 L760 494 L566 301 Z"
                     fill="url(#lamp-beam-${instanceId})" filter="url(#lamp-soft-glow-${instanceId})"/>
+                <path class="staff-lamp-beam staff-lamp-beam-ray" d="M558 270 L760 323 L760 344 L560 289Z"
+                    fill="url(#lamp-beam-core-${instanceId})"/>
+                <path class="staff-lamp-beam staff-lamp-beam-ray" d="M562 290 L760 412 L760 439 L562 306Z"
+                    fill="url(#lamp-beam-core-${instanceId})"/>
+                <g class="staff-lamp-particles" aria-hidden="true">
+                    <circle class="staff-lamp-particle" cx="598" cy="329" r="2.5"/>
+                    <circle class="staff-lamp-particle" cx="635" cy="350" r="1.8"/>
+                    <circle class="staff-lamp-particle" cx="683" cy="369" r="2.2"/>
+                    <circle class="staff-lamp-particle" cx="720" cy="402" r="1.7"/>
+                    <circle class="staff-lamp-particle" cx="618" cy="414" r="2"/>
+                    <circle class="staff-lamp-particle" cx="671" cy="438" r="2.5"/>
+                    <circle class="staff-lamp-particle" cx="744" cy="365" r="1.8"/>
+                    <circle class="staff-lamp-particle" cx="579" cy="381" r="1.6"/>
+                </g>
                 <ellipse cx="305" cy="510" rx="148" ry="21" fill="#050505" opacity=".8"/>
                 <path d="M207 475 Q207 458 226 454 L385 454 Q405 458 405 475 L393 509 Q390 518 374 519 L238 519 Q222 517 219 508Z"
                     fill="url(#lamp-black-${instanceId})" stroke="url(#lamp-metal-${instanceId})" stroke-width="4"/>

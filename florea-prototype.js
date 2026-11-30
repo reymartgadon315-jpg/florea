@@ -1132,13 +1132,50 @@ async function submitCustomerFeedback(event) {
 
 document.getElementById('customer-feedback-form').addEventListener('submit', submitCustomerFeedback);
 
+let selectedStaffLoginRole = 'admin';
+let staffLoginSubmissionInProgress = false;
+let cashierLoginSubmissionInProgress = false;
+
+function selectStaffLoginRole(role) {
+  if (staffLoginSubmissionInProgress) return;
+  if (!['admin', 'cashier'].includes(role)) {
+    console.error('Unsupported staff login role selected.');
+    return;
+  }
+
+  selectedStaffLoginRole = role;
+  document.querySelectorAll('#admin-login [data-staff-role]').forEach(button => {
+    const isSelected = button.dataset.staffRole === role;
+    button.setAttribute('aria-pressed', String(isSelected));
+    button.classList.toggle('is-selected', isSelected);
+  });
+
+  const heading = document.getElementById('staff-login-heading');
+  const description = document.getElementById('staff-login-description');
+  const username = document.getElementById('admin-username-input');
+  const password = document.getElementById('admin-password-input');
+  const message = document.getElementById('admin-login-error');
+  if (heading) heading.textContent = role === 'admin' ? 'Admin Access' : 'Cashier Access';
+  if (description) {
+    description.textContent = role === 'admin'
+      ? 'Secure administrator sign in'
+      : 'Secure cashier sign in';
+  }
+  if (username) {
+    username.placeholder = role === 'admin' ? 'Enter admin username' : 'Enter cashier username';
+  }
+  if (password) password.value = '';
+  if (message) message.hidden = true;
+}
+
 async function loginAdminForm(event) {
   event?.preventDefault();
+  if (staffLoginSubmissionInProgress) return;
   const usernameField = document.getElementById('admin-username-input');
   const passwordField = document.getElementById('admin-password-input');
   const username = usernameField instanceof HTMLInputElement ? usernameField.value.trim() : '';
   const password = passwordField instanceof HTMLInputElement ? passwordField.value : '';
-  const isAdminLogin = username.toLowerCase() === 'admin';
+  const role = selectedStaffLoginRole;
   const error = document.getElementById('admin-login-error');
   if (error) error.hidden = true;
 
@@ -1148,47 +1185,44 @@ async function loginAdminForm(event) {
     return;
   }
 
+  staffLoginSubmissionInProgress = true;
   setAdminLoginLoading(true);
   try {
-    if (isAdminLogin) {
-      if (FloreaOrderSync.isLocal() && password === 'admin123') {
-        setAuthenticated('admin', true);
-        if (passwordField) passwordField.value = '';
-        go('admin-dashboard');
-        return;
-      }
-      await FloreaOrderSync.request('/api/admin-auth', {
+    const result = await FloreaOrderSync.request(
+      role === 'admin' ? '/api/admin-auth' : '/api/cashier-auth',
+      {
         method: 'POST',
-        body: JSON.stringify({ username: username.toLowerCase(), password })
-      });
-      setAuthenticated('admin', true);
-      if (passwordField) passwordField.value = '';
-      go('admin-dashboard');
-    } else {
-      if (FloreaOrderSync.isLocal()) {
-        if (username !== 'cashier' || password !== 'cashier123') {
-          throw new Error('Incorrect username or password.');
-        }
-      } else {
-        const result = await FloreaOrderSync.request('/api/cashier-auth', {
-          method: 'POST',
-          body: JSON.stringify({ username, password })
-        });
-        if (typeof result?.sessionToken === 'string') {
-          sessionStorage.setItem('florea-cashier-session-token', result.sessionToken);
-        }
+        body: JSON.stringify({
+          username: role === 'admin' ? username.toLowerCase() : username,
+          password
+        })
       }
-      setAuthenticated('cashier', true);
-      if (passwordField) passwordField.value = '';
-      go('cashier-dashboard');
+    );
+    if (result?.authenticated !== true) {
+      throw new Error('The sign-in service did not verify your account.');
     }
+    if (role === 'cashier' && typeof result?.sessionToken === 'string') {
+      sessionStorage.setItem('florea-cashier-session-token', result.sessionToken);
+    }
+    setAuthenticated(role, true);
+    if (passwordField) passwordField.value = '';
+    setAdminLoginMessage(
+      `${role === 'admin' ? 'Admin' : 'Cashier'} sign-in verified. Opening your dashboard…`,
+      'success'
+    );
+    setAdminLoginLoading(true, 'Opening dashboard…');
+    await new Promise(resolve => window.setTimeout(resolve, 350));
+    go(role === 'admin' ? 'admin-dashboard' : 'cashier-dashboard');
   } catch (requestError) {
     if (requestError instanceof TypeError || !requestError.status || requestError.status >= 500) {
       console.error('Staff sign-in request failed.', requestError);
     }
-    setAdminLoginMessage(requestError.message || 'Login failed. Check your username and password.');
+    setAdminLoginMessage(requestError instanceof TypeError
+      ? 'Unable to reach the secure sign-in service. Check your connection and try again.'
+      : requestError.message || 'Sign-in failed. Check your details and try again.');
     passwordField?.focus();
   } finally {
+    staffLoginSubmissionInProgress = false;
     setAdminLoginLoading(false);
   }
 }
@@ -1205,13 +1239,18 @@ function setAdminLoginMessage(message, state = 'error') {
   messageElement.hidden = false;
 }
 
-function setAdminLoginLoading(isLoading) {
+function setAdminLoginLoading(isLoading, loadingLabel = 'Signing in…') {
   const button = document.getElementById('admin-login-submit');
   const label = document.getElementById('admin-login-submit-label');
   const spinner = document.getElementById('admin-login-spinner');
+  const form = document.getElementById('admin-login-form');
   if (button) button.disabled = isLoading;
-  if (label) label.textContent = isLoading ? 'Signing in…' : 'Sign In';
+  if (label) label.textContent = isLoading ? loadingLabel : 'Sign In';
   if (spinner) spinner.hidden = !isLoading;
+  if (form) form.setAttribute('aria-busy', String(isLoading));
+  document.querySelectorAll('#admin-login [data-staff-role]').forEach(roleButton => {
+    roleButton.disabled = isLoading;
+  });
 }
 
 function initializeAdminLogin() {
@@ -1241,6 +1280,9 @@ function initializeAdminLogin() {
     remember.addEventListener('change', rememberAdminUsername);
     username.addEventListener('change', rememberAdminUsername);
   }
+
+  const year = document.getElementById('staff-login-year');
+  if (year) year.textContent = String(new Date().getFullYear());
 
   // Live clock
   const date = document.getElementById('admin-login-date');
@@ -1319,9 +1361,11 @@ function setCashierLoginLoading(isLoading) {
   const button = document.getElementById('cashier-login-submit');
   const label = document.getElementById('cashier-login-submit-label');
   const spinner = document.getElementById('cashier-login-spinner');
+  const form = document.getElementById('cashier-login-form');
   if (button) button.disabled = isLoading;
   if (label) label.textContent = isLoading ? 'Signing in…' : 'Sign In';
   if (spinner) spinner.hidden = !isLoading;
+  if (form) form.setAttribute('aria-busy', String(isLoading));
 }
 
 function rememberCashierUsername() {
@@ -1352,6 +1396,9 @@ function initializeCashierLogin() {
     remember.addEventListener('change', rememberCashierUsername);
     username.addEventListener('change', rememberCashierUsername);
   }
+
+  const year = document.getElementById('cashier-login-year');
+  if (year) year.textContent = String(new Date().getFullYear());
 
   const date = document.getElementById('cashier-login-date');
   const clock = document.getElementById('cashier-login-clock');
@@ -1406,6 +1453,7 @@ function initializeCashierLogin() {
 
 async function loginCashier(event) {
   event?.preventDefault();
+  if (cashierLoginSubmissionInProgress) return;
   const usernameField = document.getElementById('cashier-username-input');
   const passwordField = document.getElementById('cashier-password-input');
   const username = usernameField instanceof HTMLInputElement ? usernameField.value.trim() : '';
@@ -1419,19 +1467,18 @@ async function loginCashier(event) {
     return;
   }
 
+  cashierLoginSubmissionInProgress = true;
   setCashierLoginLoading(true);
   try {
-    if (FloreaOrderSync.isLocal()) {
-      if (username !== 'cashier' || password !== 'cashier123') {
-        setCashierLoginMessage('Incorrect username or password.');
-        passwordField?.focus();
-        return;
-      }
-    } else {
-      await FloreaOrderSync.request('/api/cashier-auth', {
-        method: 'POST',
-        body: JSON.stringify({ username, password })
-      });
+    const result = await FloreaOrderSync.request('/api/cashier-auth', {
+      method: 'POST',
+      body: JSON.stringify({ username, password })
+    });
+    if (result?.authenticated !== true) {
+      throw new Error('The sign-in service did not verify your account.');
+    }
+    if (typeof result?.sessionToken === 'string') {
+      sessionStorage.setItem('florea-cashier-session-token', result.sessionToken);
     }
     rememberCashierUsername();
     if (passwordField) passwordField.value = '';
@@ -1448,6 +1495,7 @@ async function loginCashier(event) {
       : requestError.message || 'System error. Please try again.');
     if (passwordField) passwordField.focus();
   } finally {
+    cashierLoginSubmissionInProgress = false;
     setCashierLoginLoading(false);
   }
 }

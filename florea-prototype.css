@@ -8367,6 +8367,7 @@ body.customer-view #qr-landing .customer-featured-card__price {
 .staff-login-stage.is-on .staff-login-panel .cashier-login-card > :nth-child(6) { transition-delay: .98s; }
 .staff-login-stage.is-on .staff-login-panel .cashier-login-card > :nth-child(7) { transition-delay: 1.14s; }
 .staff-login-stage.is-on .staff-login-panel .cashier-login-card > :nth-child(8) { transition-delay: 1.48s; }
+.staff-login-stage.is-on .staff-login-panel .cashier-login-card > :nth-child(9) { transition-delay: 2.38s; }
 
 .staff-login-panel .cashier-login-form > * {
     opacity: 0;
@@ -8687,5 +8688,196 @@ body.customer-view #qr-landing .customer-featured-card__price {
     #admin-login .staff-login-panel .cashier-login-footer {
         margin-top: 12px;
         font-size: 8px;
+    }
+}
+
+.staff-role-selector {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin: 18px 0 2px;
+}
+
+.staff-role-option {
+    display: flex;
+    min-width: 0;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid rgba(224, 184, 112, .28);
+    border-radius: 13px;
+    background: rgba(255, 244, 220, .045);
+    color: #c8b596;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.staff-role-option svg {
+    flex: 0 0 19px;
+    width: 19px;
+    height: 19px;
+}
+
+.staff-role-option:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: rgba(238, 197, 119, .72);
+    color: #f4d89f;
+}
+
+.staff-role-option[aria-pressed="true"] {
+    border-color: #cda45e;
+    background: linear-gradient(145deg, rgba(216, 171, 93, .2), rgba(216, 171, 93, .07));
+    box-shadow: inset 0 0 18px rgba(238, 193, 111, .06), 0 0 16px rgba(218, 166, 76, .08);
+    color: #ffe4ad;
+}
+
+.staff-role-option:focus-visible {
+    outline: 2px solid #e8c378;
+    outline-offset: 3px;
+}
+
+.staff-role-option:disabled {
+    cursor: wait;
+    opacity: .7;
+}
+
+.staff-login-panel {
+    isolation: isolate;
+}
+
+.staff-login-panel::before {
+    position: absolute;
+    z-index: -1;
+    inset: -34px;
+    border-radius: 36px;
+    background: radial-gradient(ellipse at 2% 48%, rgba(255, 191, 83, .22), rgba(228, 157, 50, .08) 36%, transparent 72%);
+    content: "";
+    filter: blur(20px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .9s ease;
+}
+
+.staff-login-stage.is-on .staff-login-panel::before {
+    opacity: 1;
+}
+
+.staff-lamp-ambient-glow {
+    opacity: 0;
+    transition: opacity .95s ease;
+}
+
+.staff-login-stage.is-on .staff-lamp-ambient-glow {
+    opacity: .72;
+}
+
+.staff-lamp-beam {
+    mix-blend-mode: screen;
+    transition: opacity .95s ease, filter .95s ease;
+}
+
+.staff-login-stage.is-on .staff-lamp-beam {
+    filter: drop-shadow(0 0 20px rgba(255, 188, 77, .22));
+}
+
+.staff-lamp-particles {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .55s ease, visibility 0s linear .55s;
+}
+
+.staff-lamp-particle {
+    fill: #ffe0a0;
+    filter: drop-shadow(0 0 4px rgba(255, 198, 93, .8));
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: staff-lamp-dust-drift 5.2s ease-in-out infinite;
+    animation-play-state: paused;
+}
+
+.staff-login-stage.is-on .staff-lamp-particle {
+    animation-play-state: running;
+}
+
+.staff-login-stage.is-on .staff-lamp-particles {
+    visibility: visible;
+    opacity: .86;
+    transition: opacity .55s ease;
+}
+
+.staff-lamp-particle:nth-child(2n) { animation-delay: -1.7s; animation-duration: 6s; }
+.staff-lamp-particle:nth-child(3n) { animation-delay: -3.1s; animation-duration: 4.5s; }
+.staff-lamp-particle:nth-child(4n) { animation-delay: -2.4s; animation-duration: 6.6s; }
+
+@keyframes staff-lamp-dust-drift {
+    0%, 100% { opacity: .18; transform: translate3d(0, 8px, 0) scale(.8); }
+    48% { opacity: .88; }
+    70% { transform: translate3d(9px, -10px, 0) scale(1.12); }
+}
+
+#admin-login .staff-login-panel .cashier-login-field input {
+    color-scheme: dark;
+}
+
+#admin-login .staff-login-panel .cashier-login-field input:-webkit-autofill,
+#admin-login .staff-login-panel .cashier-login-field input:-webkit-autofill:hover,
+#admin-login .staff-login-panel .cashier-login-field input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #fff4e2;
+    -webkit-box-shadow: 0 0 0 1000px #211a14 inset;
+    caret-color: #fff4e2;
+}
+
+#admin-login .staff-login-panel .cashier-login-message:not([hidden]) {
+    animation: staff-login-feedback-in .24s ease-out both;
+}
+
+@keyframes staff-login-feedback-in {
+    from { opacity: 0; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 760px) {
+    #admin-login .staff-role-selector {
+        gap: 7px;
+        margin-top: 12px;
+    }
+
+    #admin-login .staff-role-option {
+        min-height: 44px;
+        gap: 6px;
+        padding: 7px 8px;
+        border-radius: 11px;
+        font-size: 10px;
+    }
+
+    #admin-login .staff-role-option svg {
+        flex-basis: 17px;
+        width: 17px;
+        height: 17px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .staff-lamp-particle {
+        animation: none;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-message:not([hidden]) {
+        animation: none;
+    }
+
+    .staff-role-option,
+    .staff-login-panel::before,
+    .staff-lamp-ambient-glow,
+    .staff-lamp-beam,
+    .staff-lamp-particles {
+        transition-duration: .01ms;
     }
 }
