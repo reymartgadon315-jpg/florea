@@ -2,6 +2,315 @@
     const svgNamespace = 'http://www.w3.org/2000/svg';
     const chainLinkCount = 12;
 
+    function createSoundController() {
+        const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+        const preferenceKey = 'florea-staff-lamp-sound';
+        const buttons = new Set();
+        const activeSources = new Set();
+        let available = Boolean(AudioContextConstructor);
+        let enabled = available;
+        let audioContext = null;
+        let outputGain = null;
+        let noiseBuffer = null;
+        let lampIsOn = false;
+        let transitionId = 0;
+        let hum = null;
+
+        try {
+            enabled = available && sessionStorage.getItem(preferenceKey) !== 'off';
+        } catch (error) {
+            console.warn('Unable to read the lamp sound preference.', error);
+        }
+
+        function updateButton(button) {
+            const label = button.querySelector('[data-lamp-sound-label]');
+            const wave = button.querySelector('[data-sound-wave]');
+            const mute = button.querySelector('[data-sound-mute]');
+            if (label) label.textContent = !available ? 'Sound unavailable' : enabled ? 'Sound on' : 'Sound off';
+            button.disabled = !available;
+            button.setAttribute('aria-pressed', String(enabled));
+            button.setAttribute('aria-label', !available
+                ? 'Lamp sound unavailable'
+                : enabled ? 'Turn lamp sound off' : 'Turn lamp sound on');
+            if (wave) {
+                if (enabled && available) wave.removeAttribute('hidden');
+                else wave.setAttribute('hidden', '');
+            }
+            if (mute) {
+                if (enabled && available) mute.setAttribute('hidden', '');
+                else mute.removeAttribute('hidden');
+            }
+        }
+
+        function updateButtons() {
+            buttons.forEach(updateButton);
+        }
+
+        function savePreference() {
+            try {
+                sessionStorage.setItem(preferenceKey, enabled ? 'on' : 'off');
+            } catch (error) {
+                console.warn('Unable to save the lamp sound preference for this session.', error);
+            }
+        }
+
+        function getAudioContext() {
+            if (!available) throw new Error('Web Audio is not available in this browser.');
+            if (!audioContext || audioContext.state === 'closed') {
+                if (audioContext) {
+                    activeSources.clear();
+                    hum = null;
+                }
+                audioContext = new AudioContextConstructor();
+                outputGain = audioContext.createGain();
+                outputGain.gain.setValueAtTime(.72, audioContext.currentTime);
+                outputGain.connect(audioContext.destination);
+                noiseBuffer = null;
+            }
+            return audioContext;
+        }
+
+        function getNoiseBuffer(context) {
+            if (noiseBuffer && noiseBuffer.sampleRate === context.sampleRate) return noiseBuffer;
+            const length = Math.ceil(context.sampleRate * .18);
+            noiseBuffer = context.createBuffer(1, length, context.sampleRate);
+            const samples = noiseBuffer.getChannelData(0);
+            for (let index = 0; index < samples.length; index += 1) {
+                samples[index] = (Math.random() * 2 - 1) * .55;
+            }
+            return noiseBuffer;
+        }
+
+        function trackSource(source, nodes) {
+            activeSources.add(source);
+            source.onended = () => {
+                activeSources.delete(source);
+                nodes.forEach(node => node.disconnect());
+            };
+        }
+
+        function createEnvelope(context, startTime, duration, peak) {
+            const gain = context.createGain();
+            const attack = Math.min(.003, duration / 3);
+            gain.gain.setValueAtTime(.0001, startTime);
+            gain.gain.exponentialRampToValueAtTime(peak, startTime + attack);
+            gain.gain.exponentialRampToValueAtTime(.0001, startTime + duration);
+            return gain;
+        }
+
+        function playNoise(context, startTime, duration, filterType, startFrequency, endFrequency, peak, quality) {
+            const source = context.createBufferSource();
+            const filter = context.createBiquadFilter();
+            const envelope = createEnvelope(context, startTime, duration, peak);
+            source.buffer = getNoiseBuffer(context);
+            filter.type = filterType;
+            filter.Q.setValueAtTime(quality, startTime);
+            filter.frequency.setValueAtTime(startFrequency, startTime);
+            filter.frequency.exponentialRampToValueAtTime(endFrequency, startTime + duration);
+            source.connect(filter);
+            filter.connect(envelope);
+            envelope.connect(outputGain);
+            trackSource(source, [source, filter, envelope]);
+            source.start(startTime);
+            source.stop(startTime + duration + .01);
+        }
+
+        function playTone(context, startTime, duration, startFrequency, endFrequency, peak, type = 'sine') {
+            const oscillator = context.createOscillator();
+            const envelope = createEnvelope(context, startTime, duration, peak);
+            oscillator.type = type;
+            oscillator.frequency.setValueAtTime(startFrequency, startTime);
+            oscillator.frequency.exponentialRampToValueAtTime(endFrequency, startTime + duration);
+            oscillator.connect(envelope);
+            envelope.connect(outputGain);
+            trackSource(oscillator, [oscillator, envelope]);
+            oscillator.start(startTime);
+            oscillator.stop(startTime + duration + .01);
+        }
+
+        function stopHum() {
+            if (!hum || !audioContext || audioContext.state === 'closed') return;
+            try {
+                const now = audioContext.currentTime;
+                hum.gain.gain.cancelScheduledValues(now);
+                hum.gain.gain.setTargetAtTime(.0001, now, .025);
+                hum.sources.forEach(source => {
+                    source.stop(now + .12);
+                });
+                hum = null;
+            } catch (error) {
+                console.warn('Unable to stop the lamp hum cleanly.', error);
+                hum = null;
+            }
+        }
+
+        function startHum(context, startTime) {
+            if (!enabled || hum) return;
+            const gain = context.createGain();
+            const fundamental = context.createOscillator();
+            const harmonic = context.createOscillator();
+            const harmonicGain = context.createGain();
+            gain.gain.setValueAtTime(.0001, startTime);
+            gain.gain.exponentialRampToValueAtTime(.0028, startTime + .42);
+            fundamental.type = 'sine';
+            fundamental.frequency.setValueAtTime(60, startTime);
+            harmonic.type = 'sine';
+            harmonic.frequency.setValueAtTime(120, startTime);
+            harmonicGain.gain.setValueAtTime(.18, startTime);
+            fundamental.connect(gain);
+            harmonic.connect(harmonicGain);
+            harmonicGain.connect(gain);
+            gain.connect(outputGain);
+            trackSource(fundamental, [fundamental, gain, harmonicGain]);
+            trackSource(harmonic, [harmonic]);
+            fundamental.start(startTime);
+            harmonic.start(startTime);
+            hum = { gain, sources: [fundamental, harmonic] };
+        }
+
+        function playSwitch(context, startTime) {
+            playNoise(context, startTime, .022, 'bandpass', 2700, 1150, .16, 1.45);
+            playTone(context, startTime, .034, 1450, 760, .045, 'triangle');
+            playNoise(context, startTime + .004, .012, 'highpass', 3900, 2500, .035, .8);
+        }
+
+        function playActivation(context, startTime) {
+            playNoise(context, startTime, .11, 'bandpass', 480, 1500, .028, .65);
+        }
+
+        function playPowerDown(context, startTime) {
+            playNoise(context, startTime, .095, 'lowpass', 1050, 380, .022, .7);
+            playTone(context, startTime, .12, 430, 210, .009, 'sine');
+        }
+
+        function setUnavailable(error) {
+            available = false;
+            enabled = false;
+            transitionId += 1;
+            stopHum();
+            updateButtons();
+            console.warn('Lamp sound is unavailable; the lamp interaction remains active.', error);
+        }
+
+        function unlockFromGesture() {
+            if (!available || !enabled) return;
+            try {
+                const context = getAudioContext();
+                if (context.state !== 'running') {
+                    context.resume().catch(setUnavailable);
+                }
+            } catch (error) {
+                setUnavailable(error);
+            }
+        }
+
+        function transition(nextState) {
+            lampIsOn = nextState;
+            const currentTransition = ++transitionId;
+            if (!nextState) stopHum();
+            if (!available || !enabled) return;
+
+            let context;
+            try {
+                context = getAudioContext();
+            } catch (error) {
+                setUnavailable(error);
+                return;
+            }
+
+            const playTransition = () => {
+                if (!enabled || !available || currentTransition !== transitionId ||
+                    audioContext !== context || context.state !== 'running') return;
+                try {
+                    const now = context.currentTime;
+                    playSwitch(context, now);
+                    if (nextState) {
+                        playActivation(context, now + .018);
+                        startHum(context, now + .12);
+                    } else {
+                        playPowerDown(context, now + .018);
+                    }
+                } catch (error) {
+                    setUnavailable(error);
+                }
+            };
+
+            if (context.state === 'running') {
+                playTransition();
+            } else {
+                context.resume().then(playTransition).catch(setUnavailable);
+            }
+        }
+
+        async function toggle() {
+            if (!available) return;
+            if (enabled) {
+                enabled = false;
+                transitionId += 1;
+                stopHum();
+                savePreference();
+                updateButtons();
+                return;
+            }
+
+            try {
+                const context = getAudioContext();
+                await context.resume();
+                if (context.state !== 'running') {
+                    throw new Error('The browser did not activate audio after the sound-toggle gesture.');
+                }
+                enabled = true;
+                savePreference();
+                updateButtons();
+                if (lampIsOn) startHum(context, context.currentTime);
+            } catch (error) {
+                setUnavailable(error);
+            }
+        }
+
+        function attachButton(button) {
+            buttons.add(button);
+            updateButton(button);
+            const onClick = event => {
+                event.preventDefault();
+                event.stopPropagation();
+                toggle();
+            };
+            button.addEventListener('click', onClick);
+            return () => {
+                button.removeEventListener('click', onClick);
+                buttons.delete(button);
+            };
+        }
+
+        function cleanup() {
+            transitionId += 1;
+            stopHum();
+            const context = audioContext;
+            activeSources.forEach(source => {
+                try {
+                    source.stop();
+                } catch (error) {
+                    if (error.name !== 'InvalidStateError') {
+                        console.warn('Unable to stop a lamp sound during cleanup.', error);
+                    }
+                }
+            });
+            activeSources.clear();
+            hum = null;
+            audioContext = null;
+            outputGain = null;
+            noiseBuffer = null;
+            if (context && context.state !== 'closed') {
+                context.close().catch(error => {
+                    console.warn('Unable to close the lamp audio context.', error);
+                });
+            }
+        }
+
+        return { attachButton, cleanup, unlockFromGesture, transition };
+    }
+
     function lampArtwork(instanceId) {
         return `
             <svg class="staff-lamp-art" viewBox="0 0 760 590" role="group" aria-label="Desk lamp with a pull chain">
@@ -114,14 +423,22 @@
         return point.matrixTransform(matrix.inverse());
     }
 
-    function initializeLamp(stage, instanceId) {
+    function initializeLamp(stage, instanceId, soundController) {
         const scene = stage.querySelector('[data-lamp-scene]');
         const panel = stage.querySelector('[data-lamp-login]');
         if (!scene || !panel) return;
 
         scene.innerHTML = `${lampArtwork(instanceId)}
-            <p class="staff-lamp-instruction" data-lamp-instruction aria-live="polite">
-                Tap or pull the hanging chain down to turn on the staff login
+            <p class="staff-lamp-instruction">
+                <span data-lamp-instruction aria-live="polite">Tap or pull the hanging chain down to turn on the staff login</span>
+                <button class="staff-lamp-sound-toggle" type="button" data-lamp-sound-toggle aria-pressed="true">
+                    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                        <path d="M3 8v4h3l4 3V5L6 8H3z"></path>
+                        <path data-sound-wave d="M13 7a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"></path>
+                        <path data-sound-mute d="m13 8 4 4m0-4-4 4" hidden></path>
+                    </svg>
+                    <span data-lamp-sound-label>Sound on</span>
+                </button>
             </p>`;
         const svg = scene.querySelector('svg');
         const chain = scene.querySelector('[data-pull-chain]');
@@ -132,6 +449,9 @@
         const ball = scene.querySelector('[data-chain-ball]');
         const ballHighlight = scene.querySelector('[data-chain-ball-highlight]');
         const instruction = scene.querySelector('[data-lamp-instruction]');
+        const soundToggle = scene.querySelector('[data-lamp-sound-toggle]');
+        const eventListeners = new AbortController();
+        const detachSoundToggle = soundController.attachButton(soundToggle);
         const links = Array.from({ length: chainLinkCount }, () => {
             const link = document.createElementNS(svgNamespace, 'ellipse');
             link.setAttribute('class', 'staff-lamp-chain-link');
@@ -165,6 +485,10 @@
         let frameId = null;
         let closeTimer = null;
         let startupFlickerTimer = null;
+        let switchingTimer = null;
+        let keyReleaseTimer = null;
+        let introObserver = null;
+        let destroyed = false;
 
         function drawChain() {
             const endX = anchor.x + sway;
@@ -193,6 +517,7 @@
         }
 
         function setLampState(nextState) {
+            const stateChanged = isOn !== nextState;
             if (startupFlickerTimer !== null) {
                 window.clearTimeout(startupFlickerTimer);
                 startupFlickerTimer = null;
@@ -220,6 +545,7 @@
                 : 'Tap or pull the hanging chain down to turn on the staff login';
             panel.setAttribute('aria-hidden', String(!isOn));
             panel.inert = !isOn;
+            if (stateChanged) soundController.transition(isOn);
         }
 
         function playStartupFlicker() {
@@ -269,6 +595,7 @@
 
         function releasePull(allowTouchTap = false) {
             if (!isDragging) return;
+            keyReleaseTimer = null;
             if (allowTouchTap && activePointerType === 'touch' && !pointerMoved && maxPull < 38) {
                 maxPull = 54;
             }
@@ -282,7 +609,11 @@
             if (wasValidPull) {
                 setLampState(!isOn);
                 stage.classList.add('is-switching');
-                window.setTimeout(() => stage.classList.remove('is-switching'), 220);
+                if (switchingTimer !== null) window.clearTimeout(switchingTimer);
+                switchingTimer = window.setTimeout(() => {
+                    stage.classList.remove('is-switching');
+                    switchingTimer = null;
+                }, 220);
                 pull = Math.max(pull, Math.min(maxPull, 52));
                 pullVelocity = Math.max(pullVelocity, 0);
             }
@@ -295,6 +626,7 @@
             const point = svgPoint(svg, event.clientX, event.clientY);
             if (!point) return;
             event.preventDefault();
+            soundController.unlockFromGesture();
             isDragging = true;
             pointerId = event.pointerId;
             activePointerType = event.pointerType;
@@ -309,7 +641,7 @@
             chain.classList.add('is-grabbed');
             chain.setPointerCapture(event.pointerId);
             startAnimation();
-        });
+        }, { signal: eventListeners.signal });
 
         chain.addEventListener('pointermove', event => {
             if (!isDragging || event.pointerId !== pointerId) return;
@@ -326,29 +658,42 @@
             swayVelocity += Math.max(-12, Math.min(12, (point.x - previousPointerX) * .4));
             previousPointerX = point.x;
             startAnimation();
-        });
+        }, { signal: eventListeners.signal });
 
         chain.addEventListener('pointerup', event => {
             if (event.pointerId === pointerId) releasePull(true);
-        });
-        chain.addEventListener('pointercancel', releasePull);
-        chain.addEventListener('lostpointercapture', releasePull);
+        }, { signal: eventListeners.signal });
+        chain.addEventListener('pointercancel', releasePull, { signal: eventListeners.signal });
+        chain.addEventListener('lostpointercapture', releasePull, { signal: eventListeners.signal });
         chain.addEventListener('keydown', event => {
-            if (!['Enter', ' '].includes(event.key) || isDragging) return;
+            if (!['Enter', ' '].includes(event.key) || isDragging || event.repeat) return;
             event.preventDefault();
+            soundController.unlockFromGesture();
             isDragging = true;
             targetPull = 54;
             maxPull = 54;
             chain.classList.add('is-grabbed');
             startAnimation();
-            window.setTimeout(releasePull, 180);
-        });
+            keyReleaseTimer = window.setTimeout(releasePull, 180);
+        }, { signal: eventListeners.signal });
+
+        function destroy() {
+            if (destroyed) return;
+            destroyed = true;
+            eventListeners.abort();
+            detachSoundToggle();
+            if (introObserver) introObserver.disconnect();
+            [closeTimer, startupFlickerTimer, switchingTimer, keyReleaseTimer].forEach(timer => {
+                if (timer !== null) window.clearTimeout(timer);
+            });
+            if (frameId !== null) window.cancelAnimationFrame(frameId);
+        }
 
         drawChain();
 
         const screen = stage.closest('.screen');
         if (screen) {
-            const introObserver = new MutationObserver(() => {
+            introObserver = new MutationObserver(() => {
                 if (!screen.classList.contains('active')) return;
                 introObserver.disconnect();
                 playStartupFlicker();
@@ -360,9 +705,23 @@
                 introObserver.observe(screen, { attributes: true, attributeFilter: ['class'] });
             }
         }
+
+        return destroy;
     }
 
-    document.querySelectorAll('[data-staff-lamp]').forEach((stage, index) => {
-        initializeLamp(stage, `staff-${index + 1}`);
-    });
+    const soundController = createSoundController();
+    const destroyers = Array.from(document.querySelectorAll('[data-staff-lamp]'))
+        .map((stage, index) => initializeLamp(stage, `staff-${index + 1}`, soundController))
+        .filter(destroy => typeof destroy === 'function');
+    let destroyed = false;
+    function destroyLamps() {
+        if (destroyed) return;
+        destroyed = true;
+        destroyers.forEach(destroy => destroy());
+        soundController.cleanup();
+        window.removeEventListener('pagehide', destroyLamps);
+    }
+
+    window.FloreaStaffLamp = { destroy: destroyLamps };
+    window.addEventListener('pagehide', destroyLamps, { once: true });
 })();

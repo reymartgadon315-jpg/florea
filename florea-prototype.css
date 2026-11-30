@@ -8471,12 +8471,69 @@ body.customer-view #qr-landing .customer-featured-card__price {
 }
 
 .staff-lamp-instruction {
+    display: grid;
+    justify-items: center;
+    gap: 7px;
     margin-top: -22px;
     color: rgba(250, 233, 206, .74);
     font-size: 13px;
     line-height: 1.5;
     text-align: center;
     transition: color .35s ease;
+}
+
+.staff-lamp-sound-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 27px;
+    padding: 4px 10px;
+    border: 1px solid rgba(220, 178, 104, .34);
+    border-radius: 999px;
+    background: rgba(19, 15, 12, .72);
+    color: rgba(242, 207, 138, .88);
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: .04em;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color .2s ease, border-color .2s ease, background .2s ease;
+}
+
+.staff-lamp-sound-toggle svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+}
+
+.staff-lamp-sound-toggle svg [hidden] {
+    display: none;
+}
+
+.staff-lamp-sound-toggle:hover,
+.staff-lamp-sound-toggle:focus-visible {
+    border-color: rgba(242, 207, 138, .8);
+    background: rgba(55, 39, 23, .86);
+    color: #ffe4a8;
+}
+
+.staff-lamp-sound-toggle:focus-visible {
+    outline: 2px solid rgba(242, 207, 138, .65);
+    outline-offset: 3px;
+}
+
+.staff-lamp-sound-toggle[aria-pressed="false"] {
+    color: rgba(250, 233, 206, .62);
+}
+
+.staff-lamp-sound-toggle:disabled {
+    cursor: not-allowed;
+    opacity: .6;
 }
 
 .staff-login-stage.is-on .staff-lamp-instruction {
@@ -8634,6 +8691,12 @@ body.customer-view #qr-landing .customer-featured-card__price {
     .staff-lamp-instruction {
         margin-top: -10px;
         font-size: 12px;
+    }
+
+    .staff-lamp-sound-toggle {
+        min-height: 25px;
+        padding: 3px 9px;
+        font-size: 10px;
     }
 
     .staff-login-panel {
