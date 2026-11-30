@@ -782,6 +782,7 @@ window.FloreaCatalogReady = new Promise(resolve => {
             const result = shared.restoreOrderInventory(inventory, orderId, itemDetails);
             if (!result.success) throw new Error(result.error);
             if (!result.alreadyRestored) saveLocalInventory(result.inventory);
+            return result;
         }
 
         function saveJson(key, value) {

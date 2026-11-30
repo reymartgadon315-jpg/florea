@@ -7,6 +7,7 @@ import {
 } from './lib/cashier-session.mjs';
 import {
     cashierLoginAttemptKey,
+    cashierLoginAttemptLimit,
     clearCashierLoginFailures,
     getCashierLoginLock,
     recordCashierLoginFailure
@@ -122,7 +123,11 @@ export async function handleCashierAuth(request, {
                 error: `Account temporarily locked. Please try again in ${Math.max(1, Math.ceil(lock.retryAfterSeconds / 60))} minutes.`
             }, { 'retry-after': String(lock.retryAfterSeconds) });
         }
-        return jsonResponse(401, { error: 'Incorrect username or password.' });
+        const attemptsRemaining = Math.max(0, cashierLoginAttemptLimit - lock.attempts);
+        return jsonResponse(401, {
+            error: `Incorrect username or password. ${attemptsRemaining} failed ${attemptsRemaining === 1 ? 'attempt' : 'attempts'} remaining before temporary lockout.`,
+            attemptsRemaining
+        });
     }
 
     try {

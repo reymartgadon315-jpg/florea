@@ -905,6 +905,104 @@
             }
         }
 
+        #admin-login .staff-login-panel .cashier-login-card {
+            border-color: rgba(235, 207, 157, .48);
+            background: linear-gradient(145deg, rgba(52, 39, 27, .84), rgba(24, 18, 14, .82));
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .48), 0 0 34px rgba(229, 185, 108, .14);
+            backdrop-filter: blur(20px) saturate(125%);
+            -webkit-backdrop-filter: blur(20px) saturate(125%);
+            transition: border-color .28s ease, box-shadow .28s ease, transform .28s ease;
+        }
+
+        #admin-login .staff-login-panel .cashier-login-card:hover,
+        #admin-login .staff-login-panel .cashier-login-card:focus-within {
+            border-color: rgba(246, 218, 168, .68);
+            box-shadow: 0 26px 74px rgba(0, 0, 0, .5), 0 0 42px rgba(229, 185, 108, .2);
+        }
+
+        @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+            #admin-login .staff-login-panel .cashier-login-card:hover {
+                transform: translateY(-2px);
+            }
+        }
+
+        #admin-login .staff-login-panel .cashier-login-card h1 {
+            text-shadow: 0 0 22px rgba(235, 198, 129, .12);
+        }
+
+        #admin-login .cashier-login-subtitle svg[hidden] {
+            display: none !important;
+        }
+
+        #admin-login .staff-login-panel .cashier-login-meta {
+            color: #d3c09d;
+        }
+
+        #admin-login .staff-login-panel .cashier-login-clock {
+            color: #f0d39a;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: .035em;
+            text-shadow: 0 0 12px rgba(229, 185, 108, .15);
+        }
+
+        .cashier-system-status {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 7px;
+            margin-top: 13px;
+        }
+
+        #admin-login .staff-login-panel .cashier-system-status > .cashier-connection-status,
+        #cashier-login .staff-login-panel .cashier-system-status > .cashier-connection-status {
+            margin-top: 0;
+            padding: 6px 9px;
+        }
+
+        #admin-login .staff-login-panel .cashier-connection-status[data-state="online"] {
+            border-color: rgba(130, 194, 143, .3);
+            color: #cbe8cf;
+        }
+
+        #admin-login .staff-login-panel .cashier-connection-status[data-state="offline"] {
+            border-color: rgba(226, 129, 111, .36);
+            background: rgba(145, 49, 39, .14);
+            color: #ffd1c8;
+        }
+
+        #admin-login .staff-login-panel .cashier-connection-status[data-state="unconfigured"] {
+            border-color: rgba(224, 184, 112, .34);
+            color: #e4c891;
+        }
+
+        .staff-login-version {
+            color: #e0c58f;
+            white-space: nowrap;
+        }
+
+        #cashier-login .staff-login-version {
+            color: #8a674c;
+        }
+
+        @media (max-width: 760px) {
+            .cashier-system-status {
+                gap: 5px;
+                margin-top: 8px;
+            }
+
+            #admin-login .staff-login-panel .cashier-system-status > .cashier-connection-status,
+            #cashier-login .staff-login-panel .cashier-system-status > .cashier-connection-status {
+                padding: 5px 7px;
+                font-size: 9px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #admin-login .staff-login-panel .cashier-login-card {
+                transition-duration: .01ms;
+            }
+        }
+
         .screen button:focus-visible,
         .screen a:focus-visible,
         .screen .chip:focus-visible,
@@ -4336,6 +4434,66 @@ body.admin-view #admin-login > div:first-child,
 .cashier-action-button.is-danger {
     border-color: #E6D2CE;
     color: #9B463D;
+}
+
+.cashier-cancel-confirmation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 12px;
+    width: 100%;
+    box-sizing: border-box;
+    flex: 1 0 100%;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid rgba(166, 83, 97, .3);
+    border-radius: 10px;
+    background: #FFF7F5;
+    color: #5A382F;
+    box-shadow: 0 4px 12px rgba(74, 42, 20, .06);
+    animation: cashier-cancel-confirmation-in .16s ease-out both;
+}
+
+.cashier-cancel-confirmation__message {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+}
+
+.cashier-cancel-confirmation__title {
+    color: #7E382F;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.cashier-cancel-confirmation__message span {
+    color: #705847;
+    font-size: 10px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.cashier-cancel-confirmation__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.cashier-action-button.cashier-cancel-confirmation__confirm {
+    border-color: #9B463D;
+    background: #9B463D;
+    color: #FFFFFF;
+}
+
+.cashier-cancel-confirmation__actions button:focus-visible {
+    outline: 2px solid #9B463D;
+    outline-offset: 2px;
+}
+
+@keyframes cashier-cancel-confirmation-in {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .cashier-action-button:disabled {
@@ -9020,6 +9178,10 @@ body.customer-view #qr-landing .customer-featured-card__price {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .cashier-cancel-confirmation {
+        animation: none;
+    }
+
     .staff-lamp-particle {
         animation: none;
     }

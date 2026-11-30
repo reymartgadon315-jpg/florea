@@ -17,8 +17,11 @@ test('build serves the customer storefront at the clean root URL', () => {
     assert.equal(build.status, 0, build.stderr || build.stdout);
     const index = fs.readFileSync(path.join(root, 'dist', 'index.html'), 'utf8');
     const storefront = fs.readFileSync(path.join(root, 'dist', 'florea-prototype.html'), 'utf8');
+    const appVersion = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 
     assert.equal(index, storefront);
+    assert.ok(storefront.includes(`<span class="staff-login-version" data-app-version>v${appVersion}</span>`));
+    assert.doesNotMatch(storefront, /__FLOREA_APP_VERSION__/);
     assert.match(index, /florea-orders\.js/);
     assert.match(index, /florea-prototype\.js/);
     assert.doesNotMatch(storefront, /admin-qr-code|QR Menu Code|qrcode\.min\.js/i);

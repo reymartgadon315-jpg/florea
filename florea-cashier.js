@@ -10,6 +10,8 @@
     let hasFeedbackSyncError = false;
     let syncTimer = null;
     let sessionTimer = null;
+    let cancelConfirmationSequence = 0;
+    const cancelConfirmationTriggers = new WeakMap();
 
     const cashierScreen = document.getElementById('cashier-dashboard');
     const newOrdersList = document.getElementById('new-orders-list-dash');
@@ -88,6 +90,74 @@
             : '';
         const viewButton = modalMode ? '' : `<button type="button" class="cashier-action-button" data-order-view="${escapedId}">View Details</button>`;
         return `${payment}${actions.length || viewButton ? `<div class="cashier-order-card__actions">${viewButton}${actions.join('')}</div>` : ''}`;
+    }
+
+    function closeCancelConfirmation(confirmation, restoreFocus = false) {
+        if (!confirmation) return;
+        const triggerButton = cancelConfirmationTriggers.get(confirmation);
+        confirmation.remove();
+        if (triggerButton && triggerButton.isConnected) {
+            triggerButton.disabled = false;
+            if (restoreFocus) triggerButton.focus();
+        }
+    }
+
+    function openCancelConfirmation(button) {
+        const orderId = button.dataset.orderId;
+        const order = orders.find(item => String(item.id) === String(orderId));
+        const host = button.closest('.cashier-order-card') || button.closest('#modal-actions');
+        if (!order || !host) {
+            showFeedback('This order is no longer available. Refresh and try again.', true);
+            return;
+        }
+
+        document.querySelectorAll('.cashier-cancel-confirmation').forEach(confirmation => {
+            closeCancelConfirmation(confirmation);
+        });
+
+        const customerName = typeof order.customerName === 'string' && order.customerName.trim()
+            ? order.customerName.trim()
+            : 'Guest';
+        const titleId = `cashier-cancel-title-${++cancelConfirmationSequence}`;
+        const descriptionId = `cashier-cancel-description-${cancelConfirmationSequence}`;
+        const confirmation = document.createElement('div');
+        confirmation.className = 'cashier-cancel-confirmation';
+        confirmation.setAttribute('role', 'alertdialog');
+        confirmation.setAttribute('aria-labelledby', titleId);
+        confirmation.setAttribute('aria-describedby', descriptionId);
+
+        const message = document.createElement('div');
+        message.className = 'cashier-cancel-confirmation__message';
+        const title = document.createElement('strong');
+        title.className = 'cashier-cancel-confirmation__title';
+        title.id = titleId;
+        title.textContent = 'Cancel Order';
+        const description = document.createElement('span');
+        description.id = descriptionId;
+        description.textContent = `Cancel the order for ${customerName}? Reserved inventory will be returned to stock.`;
+        message.append(title, description);
+
+        const actions = document.createElement('div');
+        actions.className = 'cashier-cancel-confirmation__actions';
+        const confirmButton = document.createElement('button');
+        confirmButton.type = 'button';
+        confirmButton.className = 'cashier-action-button cashier-cancel-confirmation__confirm';
+        confirmButton.dataset.orderAction = 'cancelled';
+        confirmButton.dataset.orderId = String(order.id);
+        confirmButton.dataset.cancelConfirmed = 'true';
+        confirmButton.textContent = 'Okay';
+        const dismissButton = document.createElement('button');
+        dismissButton.type = 'button';
+        dismissButton.className = 'cashier-action-button';
+        dismissButton.dataset.cancelDismiss = '';
+        dismissButton.textContent = 'Cancel';
+        actions.append(confirmButton, dismissButton);
+        confirmation.append(message, actions);
+
+        button.disabled = true;
+        cancelConfirmationTriggers.set(confirmation, button);
+        host.append(confirmation);
+        dismissButton.focus();
     }
 
     function createOrderCard(order) {
@@ -385,7 +455,10 @@
     }
 
     function closeOrderModal() {
-        document.getElementById('order-detail-modal').style.display = 'none';
+        const modal = document.getElementById('order-detail-modal');
+        const confirmation = modal.querySelector('.cashier-cancel-confirmation');
+        if (confirmation) closeCancelConfirmation(confirmation);
+        modal.style.display = 'none';
     }
 
     function resetCashierDashboard() {
@@ -553,18 +626,25 @@
     }
 
     async function handleOrderAction(event) {
+        const dismissButton = event.target.closest('[data-cancel-dismiss]');
+        if (dismissButton) {
+            event.preventDefault();
+            event.stopPropagation();
+            closeCancelConfirmation(dismissButton.closest('.cashier-cancel-confirmation'), true);
+            return;
+        }
         const button = event.target.closest('[data-order-action]');
         if (!button || button.disabled) return;
         event.preventDefault();
         event.stopPropagation();
-        button.disabled = true;
         const orderId = button.dataset.orderId;
         const action = button.dataset.orderAction;
+        if (action === 'cancelled' && button.dataset.cancelConfirmed !== 'true') {
+            openCancelConfirmation(button);
+            return;
+        }
+        button.disabled = true;
         try {
-            if (action === 'cancelled' &&
-                !window.confirm(`Cancel order ${orderId}? Its reserved inventory will be returned to stock.`)) {
-                return;
-            }
             let result;
             if (action === 'verifyPayment') {
                 const container = button.closest('.cashier-order-card') || button.closest('#modal-actions');
@@ -675,7 +755,7 @@
             openOrderModal(viewButton.dataset.orderView);
             return;
         }
-        if (event.target.closest('[data-order-action]')) handleOrderAction(event);
+        if (event.target.closest('[data-order-action], [data-cancel-dismiss]')) handleOrderAction(event);
     });
 
     document.getElementById('modal-actions').addEventListener('click', handleOrderAction);
@@ -684,7 +764,13 @@
         if (event.target.id === 'order-detail-modal') closeOrderModal();
     });
     document.addEventListener('keydown', event => {
-        if (event.key === 'Escape') closeOrderModal();
+        if (event.key !== 'Escape') return;
+        const confirmation = document.querySelector('.cashier-cancel-confirmation');
+        if (confirmation) {
+            closeCancelConfirmation(confirmation, true);
+            return;
+        }
+        closeOrderModal();
     });
     window.addEventListener('storage', event => {
         if (!initialized) return;

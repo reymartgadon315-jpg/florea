@@ -74,12 +74,14 @@ test('cashier auth rejects invalid credentials and issues a verifiable session',
             password: 'wrong-password'
         }), { attemptStore });
         assert.equal(rejected.status, 401);
+        assert.equal((await rejected.json()).attemptsRemaining, 4);
 
         const wrongUsername = await handleCashierAuth(request('POST', {
             username: 'someone-else',
             password: 'test-password'
         }), { attemptStore });
         assert.equal(wrongUsername.status, 401);
+        assert.equal((await wrongUsername.json()).attemptsRemaining, 3);
 
         const accepted = await handleCashierAuth(request('POST', {
             username: 'cashier',

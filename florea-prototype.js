@@ -1135,6 +1135,45 @@ document.getElementById('customer-feedback-form').addEventListener('submit', sub
 let selectedStaffLoginRole = 'admin';
 let staffLoginSubmissionInProgress = false;
 let cashierLoginSubmissionInProgress = false;
+let staffLoginClockStarted = false;
+let staffSystemStatusStarted = false;
+let staffSystemStatusRequestInProgress = false;
+const staffLoginRememberUsernameKeys = {
+  admin: 'florea-admin-username',
+  cashier: 'florea-cashier-username'
+};
+
+function restoreStaffLoginUsername(role) {
+  const username = document.getElementById('admin-username-input');
+  const remember = document.getElementById('admin-remember-username');
+  if (!(username instanceof HTMLInputElement) || !(remember instanceof HTMLInputElement)) return;
+
+  try {
+    const savedUsername = localStorage.getItem(staffLoginRememberUsernameKeys[role]) || '';
+    username.value = savedUsername;
+    remember.checked = Boolean(savedUsername);
+  } catch (storageError) {
+    console.warn(`Unable to restore the remembered ${role} username.`, storageError);
+    username.value = '';
+    remember.checked = false;
+  }
+}
+
+function rememberStaffLoginUsername() {
+  const username = document.getElementById('admin-username-input');
+  const remember = document.getElementById('admin-remember-username');
+  if (!(username instanceof HTMLInputElement) || !(remember instanceof HTMLInputElement)) return;
+  try {
+    const key = staffLoginRememberUsernameKeys[selectedStaffLoginRole];
+    if (remember.checked && username.value.trim()) {
+      localStorage.setItem(key, username.value.trim());
+    } else {
+      localStorage.removeItem(key);
+    }
+  } catch (storageError) {
+    console.warn(`Unable to remember the ${selectedStaffLoginRole} username.`, storageError);
+  }
+}
 
 function selectStaffLoginRole(role) {
   if (staffLoginSubmissionInProgress) return;
@@ -1143,6 +1182,8 @@ function selectStaffLoginRole(role) {
     return;
   }
 
+  if (role === selectedStaffLoginRole) return;
+  rememberStaffLoginUsername();
   selectedStaffLoginRole = role;
   document.querySelectorAll('#admin-login [data-staff-role]').forEach(button => {
     const isSelected = button.dataset.staffRole === role;
@@ -1158,14 +1199,35 @@ function selectStaffLoginRole(role) {
   if (heading) heading.textContent = role === 'admin' ? 'Admin Access' : 'Cashier Access';
   if (description) {
     description.textContent = role === 'admin'
-      ? 'Secure administrator sign in'
-      : 'Secure cashier sign in';
+      ? 'Administrator control · secure sign in'
+      : 'Point-of-sale access · secure sign in';
   }
-  if (username) {
+  document.querySelectorAll('#admin-login [data-role-icon]').forEach(icon => {
+    icon.hidden = icon.dataset.roleIcon !== role;
+  });
+  if (username instanceof HTMLInputElement) {
+    username.name = `${role}-username`;
     username.placeholder = role === 'admin' ? 'Enter admin username' : 'Enter cashier username';
   }
-  if (password) password.value = '';
-  if (message) message.hidden = true;
+  if (password instanceof HTMLInputElement) {
+    password.name = `${role}-password`;
+    password.value = '';
+    password.type = 'password';
+    const toggle = document.querySelector('#admin-login .cashier-password-toggle');
+    if (toggle) {
+      toggle.setAttribute('aria-pressed', 'false');
+      toggle.setAttribute('aria-label', 'Show password');
+      toggle.querySelectorAll('[data-password-icon]').forEach(icon => {
+        icon.hidden = icon.dataset.passwordIcon !== 'hidden';
+      });
+    }
+  }
+  if (message) {
+    message.textContent = '';
+    message.hidden = true;
+    delete message.dataset.state;
+  }
+  restoreStaffLoginUsername(role);
 }
 
 async function loginAdminForm(event) {
@@ -1253,83 +1315,127 @@ function setAdminLoginLoading(isLoading, loadingLabel = 'Signing in…') {
   });
 }
 
+function updateStaffSystemIndicator(role, service, state, label) {
+  const indicator = document.getElementById(`${role}-${service}-indicator`);
+  const statusLabel = document.getElementById(`${role}-${service}-label`);
+  if (!indicator || !statusLabel) return;
+  indicator.dataset.state = state;
+  statusLabel.textContent = label;
+}
+
+async function updateStaffSystemStatus() {
+  if (!document.querySelector('#admin-login.active, #cashier-login.active')) return;
+  if (staffSystemStatusRequestInProgress) return;
+  staffSystemStatusRequestInProgress = true;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await FloreaOrderSync.fetchApi('/api/system-status', {
+      cache: 'no-store',
+      signal: controller.signal
+    });
+    const result = await response.json();
+    if (typeof result?.backend !== 'boolean' ||
+        typeof result?.database !== 'boolean' ||
+        typeof result?.databaseConfigured !== 'boolean' ||
+        typeof result?.storage !== 'boolean') {
+      throw new Error('The system-status response is incomplete.');
+    }
+    for (const role of ['admin', 'cashier']) {
+      updateStaffSystemIndicator(
+        role,
+        'backend',
+        result.backend ? 'online' : 'offline',
+        result.backend ? 'Backend: Online' : 'Backend: Unavailable'
+      );
+      let databaseState = 'unconfigured';
+      let databaseLabel = 'Database: Not configured';
+      if (result.database) {
+        databaseState = 'online';
+        databaseLabel = 'Database: Connected';
+      } else if (result.databaseConfigured) {
+        databaseState = 'offline';
+        databaseLabel = 'Database: Unavailable';
+      } else if (!result.storage) {
+        databaseState = 'offline';
+        databaseLabel = 'Data store: Unavailable';
+      }
+      updateStaffSystemIndicator(role, 'database', databaseState, databaseLabel);
+    }
+    if (!response.ok && result.backend !== true) {
+      throw new Error(`System status returned ${response.status}.`);
+    }
+  } catch (error) {
+    for (const role of ['admin', 'cashier']) {
+      updateStaffSystemIndicator(role, 'backend', 'offline', 'Backend: Unavailable');
+      updateStaffSystemIndicator(role, 'database', 'offline', 'Database: Unavailable');
+    }
+    console.warn('Unable to verify staff system connectivity.', error);
+  } finally {
+    window.clearTimeout(timeout);
+    staffSystemStatusRequestInProgress = false;
+  }
+}
+
+function initializeStaffLoginClockAndStatus() {
+  if (!staffLoginClockStarted) {
+    staffLoginClockStarted = true;
+    const dateFormatter = new Intl.DateTimeFormat('en-PH', {
+      timeZone: 'Asia/Manila',
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+    const timeFormatter = new Intl.DateTimeFormat('en-PH', {
+      timeZone: 'Asia/Manila',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true
+    });
+    const yearFormatter = new Intl.DateTimeFormat('en-PH', {
+      timeZone: 'Asia/Manila',
+      year: 'numeric'
+    });
+    const updateClock = () => {
+      if (!document.querySelector('#admin-login.active, #cashier-login.active')) return;
+      const now = new Date();
+      for (const role of ['admin', 'cashier']) {
+        const date = document.getElementById(`${role}-login-date`);
+        const clock = document.getElementById(`${role}-login-clock`);
+        const year = document.getElementById(role === 'admin' ? 'staff-login-year' : 'cashier-login-year');
+        if (date) {
+          date.dateTime = now.toISOString();
+          date.textContent = dateFormatter.format(now);
+        }
+        if (clock) clock.textContent = timeFormatter.format(now);
+        if (year) year.textContent = yearFormatter.format(now);
+      }
+    };
+    updateClock();
+    window.setInterval(updateClock, 1000);
+  }
+
+  if (!staffSystemStatusStarted) {
+    staffSystemStatusStarted = true;
+    updateStaffSystemStatus();
+    window.setInterval(updateStaffSystemStatus, 30000);
+    window.addEventListener('online', updateStaffSystemStatus);
+    window.addEventListener('offline', updateStaffSystemStatus);
+  }
+}
+
 function initializeAdminLogin() {
-  // Remember username
   const username = document.getElementById('admin-username-input');
   const remember = document.getElementById('admin-remember-username');
   if (username instanceof HTMLInputElement && remember instanceof HTMLInputElement) {
-    try {
-      const savedUsername = localStorage.getItem('florea-staff-username') ||
-        localStorage.getItem('florea-admin-username') ||
-        localStorage.getItem('florea-cashier-username');
-      if (savedUsername) {
-        username.value = savedUsername;
-        remember.checked = true;
-      }
-    } catch (storageError) {
-      console.warn('Unable to restore the remembered admin username.', storageError);
-    }
-    const rememberAdminUsername = () => {
-      try {
-        if (remember.checked) localStorage.setItem('florea-staff-username', username.value.trim());
-        else localStorage.removeItem('florea-staff-username');
-      } catch (storageError) {
-        console.warn('Unable to remember the staff username.', storageError);
-      }
-    };
-    remember.addEventListener('change', rememberAdminUsername);
-    username.addEventListener('change', rememberAdminUsername);
+    restoreStaffLoginUsername(selectedStaffLoginRole);
+    remember.addEventListener('change', rememberStaffLoginUsername);
+    username.addEventListener('change', rememberStaffLoginUsername);
   }
 
-  const year = document.getElementById('staff-login-year');
-  if (year) year.textContent = String(new Date().getFullYear());
-
-  // Live clock
-  const date = document.getElementById('admin-login-date');
-  const clock = document.getElementById('admin-login-clock');
-  const updateClock = () => {
-    const now = new Date();
-    if (date) {
-      date.dateTime = now.toISOString();
-      date.textContent = new Intl.DateTimeFormat(undefined, {
-        weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
-      }).format(now);
-    }
-    if (clock) {
-      clock.textContent = new Intl.DateTimeFormat(undefined, {
-        hour: 'numeric', minute: '2-digit', second: '2-digit'
-      }).format(now);
-    }
-  };
-  updateClock();
-  window.setInterval(updateClock, 1000);
-
-  // Connection status
-  const status = document.getElementById('admin-connection-status');
-  const statusLabel = document.getElementById('admin-connection-label');
-  const updateConnectionStatus = async () => {
-    if (!status || !statusLabel) return;
-    if (!navigator.onLine) {
-      status.dataset.state = 'offline';
-      statusLabel.textContent = 'No internet connection';
-      return;
-    }
-    try {
-      const response = await FloreaOrderSync.fetchApi('/api/admin-auth', { cache: 'no-store' });
-      if (!response.ok && response.status !== 401) {
-        throw new Error(`Admin API check returned ${response.status}.`);
-      }
-      status.dataset.state = 'online';
-      statusLabel.textContent = 'System connected';
-    } catch {
-      status.dataset.state = 'offline';
-      statusLabel.textContent = 'System connection unavailable';
-    }
-  };
-  updateConnectionStatus();
-  window.setInterval(updateConnectionStatus, 30000);
-  window.addEventListener('online', updateConnectionStatus);
-  window.addEventListener('offline', updateConnectionStatus);
+  initializeStaffLoginClockAndStatus();
 }
 
 function togglePasswordVisibility(inputId, button) {
@@ -1397,58 +1503,7 @@ function initializeCashierLogin() {
     username.addEventListener('change', rememberCashierUsername);
   }
 
-  const year = document.getElementById('cashier-login-year');
-  if (year) year.textContent = String(new Date().getFullYear());
-
-  const date = document.getElementById('cashier-login-date');
-  const clock = document.getElementById('cashier-login-clock');
-  const updateClock = () => {
-    const now = new Date();
-    if (date) {
-      date.dateTime = now.toISOString();
-      date.textContent = new Intl.DateTimeFormat(undefined, {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-      }).format(now);
-    }
-    if (clock) {
-      clock.textContent = new Intl.DateTimeFormat(undefined, {
-        hour: 'numeric',
-        minute: '2-digit',
-        second: '2-digit'
-      }).format(now);
-    }
-  };
-  updateClock();
-  window.setInterval(updateClock, 1000);
-
-  const status = document.getElementById('cashier-connection-status');
-  const statusLabel = document.getElementById('cashier-connection-label');
-  const updateConnectionStatus = async () => {
-    if (!status || !statusLabel) return;
-    if (!navigator.onLine) {
-      status.dataset.state = 'offline';
-      statusLabel.textContent = 'No internet connection';
-      return;
-    }
-    try {
-      const response = await FloreaOrderSync.fetchApi('/api/cashier-auth', { cache: 'no-store' });
-      if (!response.ok && response.status !== 401) {
-        throw new Error(`Cashier API check returned ${response.status}.`);
-      }
-      status.dataset.state = 'online';
-      statusLabel.textContent = 'System connected';
-    } catch {
-      status.dataset.state = 'offline';
-      statusLabel.textContent = 'System connection unavailable';
-    }
-  };
-  updateConnectionStatus();
-  window.setInterval(updateConnectionStatus, 30000);
-  window.addEventListener('online', updateConnectionStatus);
-  window.addEventListener('offline', updateConnectionStatus);
+  initializeStaffLoginClockAndStatus();
 }
 
 async function loginCashier(event) {
@@ -1855,6 +1910,9 @@ function go(id){
     }
   }
   target.classList.add('active');
+  if (id === 'admin-login' || id === 'cashier-login') {
+    updateStaffSystemStatus();
+  }
   if (adminProtectedScreenIds.has(id)) {
     saveStaffScreenState('admin', id);
   } else if (id === 'cashier-dashboard') {

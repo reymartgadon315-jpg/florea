@@ -34,7 +34,15 @@ for (const file of publicFiles) {
 
 const prototypeHtml = fs.readFileSync(path.join(output, 'florea-prototype.html'), 'utf8');
 const buildVersion = process.env.DEPLOY_ID || new Date().toISOString();
-const cacheBustHtml = prototypeHtml.replace(
+const appVersion = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+if (typeof appVersion !== 'string' || !appVersion) {
+    throw new Error('The package version is required to build the staff login footer.');
+}
+const versionedHtml = prototypeHtml.replace(
+    /(<span class="staff-login-version" data-app-version>)v[\w.-]+(<\/span>)/g,
+    (_, openingTag, closingTag) => `${openingTag}v${appVersion}${closingTag}`
+);
+const cacheBustHtml = versionedHtml.replace(
     /\b(?:src|href)="([^"]+\.(?:js|css))"/g,
     (match, assetPath) => match.replace(assetPath, `${assetPath}?v=${encodeURIComponent(buildVersion)}`)
 );

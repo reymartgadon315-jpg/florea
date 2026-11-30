@@ -4,7 +4,7 @@ import {
     handleProductImageRequest,
     maxProductImageBytes
 } from '../netlify/functions/product-images.mjs';
-import adminAuthHandler from '../netlify/functions/admin-auth.mjs';
+import { handleAdminAuth } from '../netlify/functions/admin-auth.mjs';
 import {
     adminSessionCookieName,
     createAdminSession
@@ -26,6 +26,31 @@ function createStore() {
     };
 }
 
+function createAttemptStore() {
+    const entries = new Map();
+    return {
+        async getWithMetadata(key) {
+            const record = entries.get(key);
+            return record ? {
+                data: JSON.parse(JSON.stringify(record.data)),
+                etag: record.etag
+            } : null;
+        },
+        async setJSON(key, data, options = {}) {
+            const current = entries.get(key);
+            if (options.onlyIfNew && current) return { modified: false };
+            if (options.onlyIfMatch !== undefined && current?.etag !== options.onlyIfMatch) {
+                return { modified: false };
+            }
+            entries.set(key, { data: JSON.parse(JSON.stringify(data)), etag: '"test-etag"' });
+            return { modified: true };
+        },
+        async delete(key) {
+            entries.delete(key);
+        }
+    };
+}
+
 function uploadRequest(bytes, contentType = 'image/png', authenticated = true) {
     const headers = { 'content-type': contentType };
     if (authenticated) headers.cookie = `${adminSessionCookieName}=${createAdminSession(secret)}`;
@@ -39,35 +64,36 @@ function uploadRequest(bytes, contentType = 'image/png', authenticated = true) {
 test('hosted admin authentication issues a server-verified session', async () => {
     const previousPassword = process.env.ADMIN_PASSWORD;
     const previousSecret = process.env.ADMIN_SESSION_SECRET;
+    const attemptStore = createAttemptStore();
     process.env.ADMIN_PASSWORD = env.ADMIN_PASSWORD;
     process.env.ADMIN_SESSION_SECRET = secret;
     try {
-        const login = await adminAuthHandler(new Request('https://example.test/api/admin-auth', {
+        const login = await handleAdminAuth(new Request('https://example.test/api/admin-auth', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ username: 'admin', password: env.ADMIN_PASSWORD })
-        }));
+        }), { attemptStore });
         assert.equal(login.status, 200);
         const cookie = login.headers.get('set-cookie');
         assert.match(cookie, new RegExp(`^${adminSessionCookieName}=`));
 
-        const session = await adminAuthHandler(new Request('https://example.test/api/admin-auth', {
+        const session = await handleAdminAuth(new Request('https://example.test/api/admin-auth', {
             headers: { cookie: cookie.split(';')[0] }
-        }));
+        }), { attemptStore });
         assert.equal(session.status, 200);
 
-        const rejected = await adminAuthHandler(new Request('https://example.test/api/admin-auth', {
+        const rejected = await handleAdminAuth(new Request('https://example.test/api/admin-auth', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ username: 'admin', password: 'wrong-password' })
-        }));
+        }), { attemptStore });
         assert.equal(rejected.status, 401);
 
-        const rejectedUsername = await adminAuthHandler(new Request('https://example.test/api/admin-auth', {
+        const rejectedUsername = await handleAdminAuth(new Request('https://example.test/api/admin-auth', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ username: 'owner@bloom.ph', password: env.ADMIN_PASSWORD })
-        }));
+        }), { attemptStore });
         assert.equal(rejectedUsername.status, 401);
     } finally {
         if (previousPassword === undefined) delete process.env.ADMIN_PASSWORD;

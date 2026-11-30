@@ -145,7 +145,7 @@ async function handleRequest(incoming, response) {
             return;
         }
 
-        if (process.env.API_MAINTENANCE_MODE === 'true') {
+        if (process.env.API_MAINTENANCE_MODE === 'true' && url.pathname !== '/api/system-status') {
             jsonResponse(response, 503, {
                 error: 'The service is temporarily unavailable while data is being migrated.'
             }, cors.headers);

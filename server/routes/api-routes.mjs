@@ -8,6 +8,7 @@ import products from '../../netlify/functions/products.mjs';
 import productImages from '../../netlify/functions/product-images.mjs';
 import pushKey from '../../netlify/functions/push-key.mjs';
 import ratings from '../../netlify/functions/ratings.mjs';
+import systemStatus from '../../netlify/functions/system-status.mjs';
 
 const fixedRoutes = new Map([
     ['/api/admin-auth', adminAuth],
@@ -17,7 +18,8 @@ const fixedRoutes = new Map([
     ['/api/orders', orders],
     ['/api/products', products],
     ['/api/push-key', pushKey],
-    ['/api/ratings', ratings]
+    ['/api/ratings', ratings],
+    ['/api/system-status', systemStatus]
 ]);
 
 export function getApiHandler(pathname) {
