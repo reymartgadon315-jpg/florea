@@ -184,7 +184,14 @@ window.FloreaOrderSync = {
                 ...options.headers
             }
         });
-        const result = response.status === 204 ? null : await response.json();
+        let result = null;
+        if (response.status !== 204) {
+            try {
+                result = await response.json();
+            } catch {
+                throw new Error(`Order service returned ${response.status}. The server response was not valid JSON.`);
+            }
+        }
         if (!response.ok) {
             const error = new Error(result && result.error ? result.error : `Order service returned ${response.status}.`);
             error.status = response.status;

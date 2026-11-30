@@ -2274,7 +2274,14 @@
                         }
                         if (!usesLocalOrderStorage()) {
                             try {
-                                const result = await window.FloreaPush.subscribeFromUserGesture();
+                                const subscriptionResult = window.FloreaPush.subscribeFromUserGesture();
+                                const timeoutResult = new Promise(resolve => {
+                                    window.setTimeout(() => resolve({
+                                        subscription: null,
+                                        message: 'Phone notification setup timed out. Your order can still be sent and tracked on this page.'
+                                    }), 5000);
+                                });
+                                const result = await Promise.race([subscriptionResult, timeoutResult]);
                                 pushSubscription = result.subscription;
                                 pushMessage = result.message;
                             } catch (error) {

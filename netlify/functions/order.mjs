@@ -10,7 +10,7 @@ import {
     validateOrderItems,
     validatePushSubscription
 } from './lib/order-validation.mjs';
-import { getCashierSession, verifyCashierSession } from './lib/cashier-session.mjs';
+import { getCashierSession } from './lib/cashier-session.mjs';
 import { isTwilioSmsConfigured, sendOrderStatusSms } from './lib/twilio-sms.mjs';
 import { maintenanceResponse } from './lib/maintenance.mjs';
 
@@ -255,7 +255,8 @@ export default async function handler(request, context) {
         return jsonResponse(200, { order: updatedOrder, appended: true, notificationConfigured, smsConfigured });
     }
 
-    if (!verifyCashierSession(request, process.env.CASHIER_SESSION_SECRET)) {
+    const cashierSession = getCashierSession(request, process.env.CASHIER_SESSION_SECRET);
+    if (!cashierSession) {
         return jsonResponse(401, { error: 'A valid cashier session is required.' });
     }
 
