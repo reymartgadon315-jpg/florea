@@ -359,6 +359,9 @@
                     <filter id="lamp-head-halo-soft-${instanceId}" x="-35%" y="-35%" width="170%" height="170%">
                         <feGaussianBlur stdDeviation="24"/>
                     </filter>
+                    <clipPath id="lamp-head-opening-${instanceId}">
+                        <ellipse cx="570" cy="183" rx="62" ry="19" transform="rotate(-26 570 183)"/>
+                    </clipPath>
                 </defs>
                 <ellipse class="staff-lamp-ambient-glow" cx="624" cy="396" rx="310" ry="230"
                     fill="url(#lamp-glow-${instanceId})" filter="url(#lamp-soft-glow-${instanceId})"/>
@@ -383,17 +386,34 @@
                 <circle class="staff-lamp-head-glow" cx="563" cy="165" r="175"
                     fill="url(#lamp-head-halo-${instanceId})" filter="url(#lamp-head-halo-soft-${instanceId})"/>
                 <g class="staff-lamp-particles" aria-hidden="true">
-                    <circle class="staff-lamp-particle" cx="610" cy="338" r="2.5"/>
-                    <circle class="staff-lamp-particle" cx="654" cy="372" r="1.8"/>
-                    <circle class="staff-lamp-particle" cx="701" cy="407" r="2.2"/>
-                    <circle class="staff-lamp-particle" cx="747" cy="449" r="1.7"/>
-                    <circle class="staff-lamp-particle" cx="622" cy="434" r="2"/>
-                    <circle class="staff-lamp-particle" cx="680" cy="478" r="2.5"/>
-                    <circle class="staff-lamp-particle" cx="759" cy="378" r="1.8"/>
-                    <circle class="staff-lamp-particle" cx="582" cy="393" r="1.6"/>
+                    <circle class="staff-lamp-particle" cx="610" cy="338" r="5.2"/>
+                    <circle class="staff-lamp-particle" cx="654" cy="372" r="5"/>
+                    <circle class="staff-lamp-particle" cx="701" cy="407" r="5.4"/>
+                    <circle class="staff-lamp-particle" cx="747" cy="449" r="5"/>
+                    <circle class="staff-lamp-particle" cx="622" cy="434" r="5.2"/>
+                    <circle class="staff-lamp-particle" cx="680" cy="478" r="5.8"/>
+                    <circle class="staff-lamp-particle" cx="759" cy="378" r="5.1"/>
+                    <circle class="staff-lamp-particle" cx="582" cy="393" r="4.8"/>
+                    <circle class="staff-lamp-particle" cx="530" cy="285" r="5.1"/>
+                    <circle class="staff-lamp-particle" cx="584" cy="300" r="5.6"/>
+                    <circle class="staff-lamp-particle" cx="716" cy="306" r="5.2"/>
+                    <circle class="staff-lamp-particle" cx="768" cy="338" r="5"/>
+                    <circle class="staff-lamp-particle" cx="548" cy="454" r="5.4"/>
+                    <circle class="staff-lamp-particle" cx="619" cy="502" r="5.1"/>
+                    <circle class="staff-lamp-particle" cx="734" cy="510" r="5.5"/>
+                    <circle class="staff-lamp-particle" cx="776" cy="474" r="5.1"/>
+                    <circle class="staff-lamp-particle" cx="508" cy="327" r="5.2"/>
+                    <circle class="staff-lamp-particle" cx="636" cy="277" r="5.4"/>
+                    <circle class="staff-lamp-particle" cx="672" cy="316" r="5.8"/>
+                    <circle class="staff-lamp-particle" cx="598" cy="354" r="5.3"/>
+                    <circle class="staff-lamp-particle" cx="742" cy="365" r="5.1"/>
+                    <circle class="staff-lamp-particle" cx="562" cy="413" r="5.6"/>
+                    <circle class="staff-lamp-particle" cx="704" cy="448" r="5.4"/>
+                    <circle class="staff-lamp-particle" cx="653" cy="535" r="5.8"/>
                 </g>
                 <ellipse class="staff-lamp-bulb" cx="548" cy="178" rx="40" ry="25"
-                    fill="url(#lamp-glow-${instanceId})" filter="url(#lamp-soft-glow-${instanceId})"/>
+                    fill="url(#lamp-glow-${instanceId})" filter="url(#lamp-soft-glow-${instanceId})"
+                    clip-path="url(#lamp-head-opening-${instanceId})"/>
                 <path d="M391 147 L391 347" class="staff-lamp-chain-shadow" data-chain-shadow/>
                 <g class="staff-lamp-pull-chain" data-pull-chain tabindex="0" role="button"
                     aria-label="Tap or pull lamp chain to show staff login" aria-pressed="false">
