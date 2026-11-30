@@ -8237,8 +8237,21 @@ body.customer-view #qr-landing .customer-featured-card__price {
     opacity: 1;
 }
 
-.staff-login-stage.is-on .staff-lamp-bulb {
+.staff-login-stage.is-on .staff-lamp-bulb,
+.staff-login-stage.is-startup-flicker .staff-lamp-bulb {
     filter: drop-shadow(0 0 12px #ffd176);
+}
+
+.staff-login-stage.is-startup-flicker .staff-lamp-beam,
+.staff-login-stage.is-startup-flicker .staff-lamp-floor-glow,
+.staff-login-stage.is-startup-flicker .staff-lamp-ambient-glow,
+.staff-login-stage.is-startup-flicker .staff-lamp-bulb {
+    animation: staff-lamp-startup-flicker 2.1s steps(1, end) both;
+}
+
+@keyframes staff-lamp-startup-flicker {
+    0%, 10%, 19%, 32%, 49%, 62%, 79%, 91%, 100% { opacity: 0; }
+    4%, 15%, 25%, 42%, 55%, 71%, 86% { opacity: 1; }
 }
 
 .staff-lamp-pull-chain {
@@ -8344,6 +8357,21 @@ body.customer-view #qr-landing .customer-featured-card__price {
         visibility 0s;
 }
 
+.staff-login-stage.is-closing .staff-login-panel {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: auto;
+    opacity: 0;
+    visibility: visible;
+    pointer-events: none;
+    transform: translate3d(0, 8px, 0);
+    transition:
+        opacity .48s ease 1.95s,
+        transform .48s cubic-bezier(.2, .75, .25, 1) 1.95s,
+        visibility 0s linear 2.43s;
+}
+
 .staff-login-panel .cashier-login-card {
     margin: 0 auto;
 }
@@ -8369,6 +8397,21 @@ body.customer-view #qr-landing .customer-featured-card__price {
 .staff-login-stage.is-on .staff-login-panel .cashier-login-card > :nth-child(8) { transition-delay: 1.48s; }
 .staff-login-stage.is-on .staff-login-panel .cashier-login-card > :nth-child(9) { transition-delay: 2.38s; }
 
+.staff-login-stage.is-closing .staff-login-panel .cashier-login-card > * {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+}
+
+.staff-login-stage.is-closing .staff-login-panel .cashier-login-card > :nth-child(1) { transition-delay: 1.44s; }
+.staff-login-stage.is-closing .staff-login-panel .cashier-login-card > :nth-child(2) { transition-delay: 1.26s; }
+.staff-login-stage.is-closing .staff-login-panel .cashier-login-card > :nth-child(3) { transition-delay: 1.08s; }
+.staff-login-stage.is-closing .staff-login-panel .cashier-login-card > :nth-child(4) { transition-delay: .9s; }
+.staff-login-stage.is-closing .staff-login-panel .cashier-login-card > :nth-child(5) { transition-delay: .72s; }
+.staff-login-stage.is-closing .staff-login-panel .cashier-login-card > :nth-child(6) { transition-delay: .54s; }
+.staff-login-stage.is-closing .staff-login-panel .cashier-login-card > :nth-child(7) { transition-delay: .36s; }
+.staff-login-stage.is-closing .staff-login-panel .cashier-login-card > :nth-child(8) { transition-delay: .18s; }
+.staff-login-stage.is-closing .staff-login-panel .cashier-login-card > :nth-child(9) { transition-delay: 0s; }
+
 .staff-login-panel .cashier-login-form > * {
     opacity: 0;
     transform: translate3d(0, 9px, 0);
@@ -8385,6 +8428,17 @@ body.customer-view #qr-landing .customer-featured-card__price {
 .staff-login-stage.is-on .staff-login-panel .cashier-login-form > :nth-child(3) { transition-delay: 1.84s; }
 .staff-login-stage.is-on .staff-login-panel .cashier-login-form > :nth-child(4) { transition-delay: 2.02s; }
 .staff-login-stage.is-on .staff-login-panel .cashier-login-form > :nth-child(5) { transition-delay: 2.2s; }
+
+.staff-login-stage.is-closing .staff-login-panel .cashier-login-form > * {
+    opacity: 0;
+    transform: translate3d(0, 9px, 0);
+}
+
+.staff-login-stage.is-closing .staff-login-panel .cashier-login-form > :nth-child(1) { transition-delay: .4s; }
+.staff-login-stage.is-closing .staff-login-panel .cashier-login-form > :nth-child(2) { transition-delay: .3s; }
+.staff-login-stage.is-closing .staff-login-panel .cashier-login-form > :nth-child(3) { transition-delay: .2s; }
+.staff-login-stage.is-closing .staff-login-panel .cashier-login-form > :nth-child(4) { transition-delay: .1s; }
+.staff-login-stage.is-closing .staff-login-panel .cashier-login-form > :nth-child(5) { transition-delay: 0s; }
 
 .staff-login-stage.is-switching .staff-lamp-art {
     animation: staff-lamp-switch .2s ease-out;
@@ -8441,12 +8495,17 @@ body.customer-view #qr-landing .customer-featured-card__price {
 @media (prefers-reduced-motion: reduce) {
     .staff-login-panel,
     .staff-login-stage.is-on .staff-login-panel,
+    .staff-login-stage.is-closing .staff-login-panel,
     .staff-lamp-beam,
     .staff-lamp-floor-glow,
     .staff-lamp-bulb,
     .staff-login-stage.is-switching .staff-lamp-art {
         animation: none;
         transition-duration: .01ms;
+    }
+
+    .staff-login-stage.is-closing .staff-login-panel {
+        transition-delay: 0s;
     }
 
     .staff-login-panel .cashier-login-card > *,
@@ -8782,7 +8841,8 @@ body.customer-view #qr-landing .customer-featured-card__price {
     transition: opacity .95s ease, filter .95s ease;
 }
 
-.staff-login-stage.is-on .staff-lamp-beam {
+.staff-login-stage.is-on .staff-lamp-beam,
+.staff-login-stage.is-startup-flicker .staff-lamp-beam {
     filter: drop-shadow(0 0 20px rgba(255, 188, 77, .22));
 }
 

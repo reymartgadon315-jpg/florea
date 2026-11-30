@@ -163,6 +163,8 @@
         let swayVelocity = 0;
         let previousPointerX = 0;
         let frameId = null;
+        let closeTimer = null;
+        let startupFlickerTimer = null;
 
         function drawChain() {
             const endX = anchor.x + sway;
@@ -191,8 +193,24 @@
         }
 
         function setLampState(nextState) {
+            if (startupFlickerTimer !== null) {
+                window.clearTimeout(startupFlickerTimer);
+                startupFlickerTimer = null;
+                stage.classList.remove('is-startup-flicker');
+            }
+            if (closeTimer !== null) {
+                window.clearTimeout(closeTimer);
+                closeTimer = null;
+            }
             isOn = nextState;
             stage.classList.toggle('is-on', isOn);
+            stage.classList.toggle('is-closing', !isOn && !reducedMotion);
+            if (!isOn && !reducedMotion) {
+                closeTimer = window.setTimeout(() => {
+                    stage.classList.remove('is-closing');
+                    closeTimer = null;
+                }, 2500);
+            }
             chain.setAttribute('aria-pressed', String(isOn));
             chain.setAttribute('aria-label', isOn
                 ? 'Tap or pull lamp chain to hide staff login'
@@ -202,6 +220,15 @@
                 : 'Tap or pull the hanging chain down to turn on the staff login';
             panel.setAttribute('aria-hidden', String(!isOn));
             panel.inert = !isOn;
+        }
+
+        function playStartupFlicker() {
+            if (reducedMotion) return;
+            stage.classList.add('is-startup-flicker');
+            startupFlickerTimer = window.setTimeout(() => {
+                stage.classList.remove('is-startup-flicker');
+                startupFlickerTimer = null;
+            }, 2100);
         }
 
         function animate(now) {
@@ -318,6 +345,21 @@
         });
 
         drawChain();
+
+        const screen = stage.closest('.screen');
+        if (screen) {
+            const introObserver = new MutationObserver(() => {
+                if (!screen.classList.contains('active')) return;
+                introObserver.disconnect();
+                playStartupFlicker();
+            });
+            if (screen.classList.contains('active')) {
+                introObserver.disconnect();
+                playStartupFlicker();
+            } else {
+                introObserver.observe(screen, { attributes: true, attributeFilter: ['class'] });
+            }
+        }
     }
 
     document.querySelectorAll('[data-staff-lamp]').forEach((stage, index) => {
