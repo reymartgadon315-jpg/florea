@@ -8414,6 +8414,10 @@ body.customer-view #qr-landing .customer-featured-card__price {
         width: min(100%, 560px);
     }
 
+    .staff-lamp-pull-chain [data-chain-hit] {
+        stroke-width: 64;
+    }
+
     .staff-lamp-instruction {
         margin-top: -10px;
         font-size: 12px;

@@ -73,7 +73,7 @@
                     fill="#fff1d2" class="staff-lamp-bulb"/>
                 <path d="M532 292 L532 416" class="staff-lamp-chain-shadow" data-chain-shadow/>
                 <g class="staff-lamp-pull-chain" data-pull-chain tabindex="0" role="button"
-                    aria-label="Pull lamp chain to show staff login" aria-pressed="false">
+                    aria-label="Tap or pull lamp chain to show staff login" aria-pressed="false">
                     <path data-chain-hit d="M528 292 L528 416" />
                     <path data-chain-string d="M528 292 L528 416" />
                     <g data-chain-links></g>
@@ -100,7 +100,7 @@
 
         scene.innerHTML = `${lampArtwork(instanceId)}
             <p class="staff-lamp-instruction" data-lamp-instruction aria-live="polite">
-                Pull the hanging chain down to turn on the staff login
+                Tap or pull the hanging chain down to turn on the staff login
             </p>`;
         const svg = scene.querySelector('svg');
         const chain = scene.querySelector('[data-pull-chain]');
@@ -128,6 +128,10 @@
         let isOn = false;
         let isDragging = false;
         let pointerId = null;
+        let activePointerType = null;
+        let pointerMoved = false;
+        let startClientX = 0;
+        let startClientY = 0;
         let startPoint = null;
         let targetPull = 0;
         let targetSway = 0;
@@ -170,11 +174,11 @@
             stage.classList.toggle('is-on', isOn);
             chain.setAttribute('aria-pressed', String(isOn));
             chain.setAttribute('aria-label', isOn
-                ? 'Pull lamp chain to hide staff login'
-                : 'Pull lamp chain to show staff login');
+                ? 'Tap or pull lamp chain to hide staff login'
+                : 'Tap or pull lamp chain to show staff login');
             instruction.textContent = isOn
-                ? 'Pull the chain again to switch off and hide the login'
-                : 'Pull the hanging chain down to turn on the staff login';
+                ? 'Tap or pull the chain again to switch off and hide the login'
+                : 'Tap or pull the hanging chain down to turn on the staff login';
             panel.setAttribute('aria-hidden', String(!isOn));
             panel.inert = !isOn;
         }
@@ -215,11 +219,16 @@
             if (frameId === null) frameId = window.requestAnimationFrame(animate);
         }
 
-        function releasePull() {
+        function releasePull(allowTouchTap = false) {
             if (!isDragging) return;
+            if (allowTouchTap && activePointerType === 'touch' && !pointerMoved && maxPull < 38) {
+                maxPull = 54;
+            }
             const wasValidPull = maxPull >= 38;
             isDragging = false;
             pointerId = null;
+            activePointerType = null;
+            pointerMoved = false;
             targetPull = 0;
             targetSway = 0;
             if (wasValidPull) {
@@ -240,6 +249,10 @@
             event.preventDefault();
             isDragging = true;
             pointerId = event.pointerId;
+            activePointerType = event.pointerType;
+            pointerMoved = false;
+            startClientX = event.clientX;
+            startClientY = event.clientY;
             startPoint = point;
             targetPull = 0;
             targetSway = 0;
@@ -254,6 +267,10 @@
             if (!isDragging || event.pointerId !== pointerId) return;
             const point = svgPoint(svg, event.clientX, event.clientY);
             if (!point) return;
+            if (activePointerType === 'touch' &&
+                Math.hypot(event.clientX - startClientX, event.clientY - startClientY) >= 10) {
+                pointerMoved = true;
+            }
             const down = Math.max(0, point.y - startPoint.y);
             targetPull = Math.min(78, down);
             maxPull = Math.max(maxPull, targetPull);
@@ -264,7 +281,7 @@
         });
 
         chain.addEventListener('pointerup', event => {
-            if (event.pointerId === pointerId) releasePull();
+            if (event.pointerId === pointerId) releasePull(true);
         });
         chain.addEventListener('pointercancel', releasePull);
         chain.addEventListener('lostpointercapture', releasePull);
