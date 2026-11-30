@@ -8172,3 +8172,276 @@ body.customer-view #qr-landing .customer-featured-card__price {
         animation-duration: 1.5s;
     }
 }
+
+/* Pull-chain staff login */
+#admin-login .cashier-login-page,
+#cashier-login .cashier-login-page {
+    display: block;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: clamp(18px, 4vw, 48px);
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 38% 72%, rgba(181, 111, 42, .12), transparent 42%),
+        radial-gradient(ellipse at 50% 40%, #211b17 0, #100e0d 62%, #080808 100%);
+}
+
+#admin-login > div:first-child,
+#cashier-login > div:first-child {
+    background:
+        radial-gradient(ellipse at 38% 72%, rgba(181, 111, 42, .12), transparent 42%),
+        radial-gradient(ellipse at 50% 40%, #211b17 0, #100e0d 62%, #080808 100%) !important;
+}
+
+.staff-login-stage {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr);
+    align-items: center;
+    gap: clamp(18px, 4vw, 58px);
+    width: min(1280px, 100%);
+    min-height: calc(100vh - clamp(36px, 8vw, 96px));
+    min-height: calc(100dvh - clamp(36px, 8vw, 96px));
+    margin: 0 auto;
+}
+
+.staff-lamp-scene {
+    position: relative;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    min-width: 0;
+}
+
+.staff-lamp-art {
+    display: block;
+    width: min(100%, 760px);
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 22px 28px rgba(0, 0, 0, .28));
+}
+
+.staff-lamp-beam,
+.staff-lamp-floor-glow,
+.staff-lamp-bulb {
+    opacity: 0;
+    transition: opacity .55s ease, filter .55s ease;
+}
+
+.staff-login-stage.is-on .staff-lamp-beam,
+.staff-login-stage.is-on .staff-lamp-floor-glow,
+.staff-login-stage.is-on .staff-lamp-bulb {
+    opacity: 1;
+}
+
+.staff-login-stage.is-on .staff-lamp-bulb {
+    filter: drop-shadow(0 0 12px #ffd176);
+}
+
+.staff-lamp-pull-chain {
+    cursor: grab;
+    touch-action: none;
+    outline: none;
+}
+
+.staff-lamp-pull-chain.is-grabbed {
+    cursor: grabbing;
+}
+
+.staff-lamp-pull-chain:focus-visible [data-chain-ball] {
+    stroke: #fff2ca;
+    stroke-width: 4px;
+}
+
+.staff-lamp-chain-shadow,
+.staff-lamp-chain-link,
+[data-chain-ball],
+[data-chain-ball-highlight] {
+    pointer-events: none;
+}
+
+.staff-lamp-chain-shadow {
+    fill: none;
+    stroke: rgba(0, 0, 0, .5);
+    stroke-width: 6;
+}
+
+[data-chain-hit] {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 34;
+    pointer-events: stroke;
+}
+
+[data-chain-string] {
+    fill: none;
+    stroke: #70491e;
+    stroke-width: 2;
+    pointer-events: none;
+}
+
+.staff-lamp-chain-link {
+    stroke: #f0ca7d;
+    stroke-width: 1;
+}
+
+[data-chain-ball] {
+    stroke: #7a4e1d;
+    stroke-width: 2;
+}
+
+[data-chain-ball-highlight] {
+    fill: #fff0bd;
+    opacity: .8;
+}
+
+.staff-lamp-instruction {
+    margin-top: -22px;
+    color: rgba(250, 233, 206, .74);
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+    transition: color .35s ease;
+}
+
+.staff-login-stage.is-on .staff-lamp-instruction {
+    color: #f2cf8a;
+}
+
+.staff-login-panel {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    right: 0;
+    width: min(38%, 430px);
+    min-width: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(24px, -50%, 0);
+    transition:
+        opacity .48s ease,
+        transform .48s cubic-bezier(.2, .75, .25, 1),
+        visibility 0s linear .48s;
+}
+
+.staff-login-stage.is-on .staff-login-panel {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: auto;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0);
+    transition:
+        opacity .48s ease,
+        transform .48s cubic-bezier(.2, .75, .25, 1),
+        visibility 0s;
+}
+
+.staff-login-panel .cashier-login-card {
+    margin: 0 auto;
+}
+
+.staff-login-panel .cashier-login-card > * {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    transition: opacity .38s ease, transform .42s cubic-bezier(.2, .75, .25, 1);
+}
+
+.staff-login-stage.is-on .staff-login-panel .cashier-login-card > * {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition-delay: .18s;
+}
+
+.staff-login-stage.is-on .staff-login-panel .cashier-login-card > :nth-child(2) { transition-delay: .34s; }
+.staff-login-stage.is-on .staff-login-panel .cashier-login-card > :nth-child(3) { transition-delay: .5s; }
+.staff-login-stage.is-on .staff-login-panel .cashier-login-card > :nth-child(4) { transition-delay: .66s; }
+.staff-login-stage.is-on .staff-login-panel .cashier-login-card > :nth-child(5) { transition-delay: .82s; }
+.staff-login-stage.is-on .staff-login-panel .cashier-login-card > :nth-child(6) { transition-delay: .98s; }
+.staff-login-stage.is-on .staff-login-panel .cashier-login-card > :nth-child(7) { transition-delay: 1.14s; }
+.staff-login-stage.is-on .staff-login-panel .cashier-login-card > :nth-child(8) { transition-delay: 1.48s; }
+
+.staff-login-panel .cashier-login-form > * {
+    opacity: 0;
+    transform: translate3d(0, 9px, 0);
+    transition: opacity .3s ease, transform .34s cubic-bezier(.2, .75, .25, 1);
+}
+
+.staff-login-stage.is-on .staff-login-panel .cashier-login-form > * {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition-delay: 1.48s;
+}
+
+.staff-login-stage.is-on .staff-login-panel .cashier-login-form > :nth-child(2) { transition-delay: 1.66s; }
+.staff-login-stage.is-on .staff-login-panel .cashier-login-form > :nth-child(3) { transition-delay: 1.84s; }
+.staff-login-stage.is-on .staff-login-panel .cashier-login-form > :nth-child(4) { transition-delay: 2.02s; }
+.staff-login-stage.is-on .staff-login-panel .cashier-login-form > :nth-child(5) { transition-delay: 2.2s; }
+
+.staff-login-stage.is-switching .staff-lamp-art {
+    animation: staff-lamp-switch .2s ease-out;
+}
+
+@keyframes staff-lamp-switch {
+    0%, 100% { transform: translateY(0); }
+    45% { transform: translateY(2px); }
+}
+
+@media (max-width: 760px) {
+    #admin-login .cashier-login-page,
+    #cashier-login .cashier-login-page {
+        padding: 18px 16px 28px;
+        overflow: auto;
+    }
+
+    .staff-login-stage {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: center;
+        justify-items: center;
+        gap: 12px;
+        min-height: calc(100vh - 46px);
+        min-height: calc(100dvh - 46px);
+    }
+
+    .staff-lamp-scene {
+        width: min(100%, 560px);
+    }
+
+    .staff-lamp-instruction {
+        margin-top: -10px;
+        font-size: 12px;
+    }
+
+    .staff-login-panel {
+        top: 50%;
+        right: 0;
+        width: min(100%, 430px);
+        margin-top: 6px;
+        transform: translate3d(0, 18px, 0);
+    }
+
+    .staff-login-stage.is-on .staff-login-panel {
+        top: auto;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .staff-login-panel,
+    .staff-login-stage.is-on .staff-login-panel,
+    .staff-lamp-beam,
+    .staff-lamp-floor-glow,
+    .staff-lamp-bulb,
+    .staff-login-stage.is-switching .staff-lamp-art {
+        animation: none;
+        transition-duration: .01ms;
+    }
+
+    .staff-login-panel .cashier-login-card > *,
+    .staff-login-panel .cashier-login-form > * {
+        transition-delay: 0s !important;
+    }
+}

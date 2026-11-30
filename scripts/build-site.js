@@ -15,6 +15,7 @@ const publicFiles = [
     'florea-cashier-sound.js',
     'florea-push.js',
     'florea-install.js',
+    'florea-staff-lamp.js',
     'florea-ui-actions.js',
     'service-worker.js',
     'site.webmanifest',

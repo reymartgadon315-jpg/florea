@@ -9,6 +9,7 @@ self.addEventListener('install', event => {
     '/florea-orders.js',
     '/florea-cashier-sound.js',
     '/florea-push.js',
+    '/florea-staff-lamp.js',
     '/florea-ui-actions.js',
     '/florea-install.js',
     '/florea-logo.png',
