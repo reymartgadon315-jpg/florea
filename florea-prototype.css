@@ -8492,6 +8492,101 @@ body.customer-view #qr-landing .customer-featured-card__price {
     }
 }
 
+@media (min-width: 761px) and (max-height: 740px) {
+    #admin-login .cashier-login-page,
+    #cashier-login .cashier-login-page {
+        padding: 10px clamp(16px, 3vw, 32px);
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .staff-login-stage {
+        min-height: calc(100dvh - 20px);
+        gap: clamp(14px, 2vw, 28px);
+    }
+
+    .staff-lamp-art {
+        width: min(100%, calc((100dvh - 92px) * 1.29), 640px);
+    }
+
+    .staff-lamp-instruction {
+        margin-top: -12px;
+        font-size: 12px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-card,
+    #cashier-login .staff-login-panel .cashier-login-card {
+        padding: 20px 24px 16px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-logo,
+    #cashier-login .staff-login-panel .cashier-login-logo {
+        width: 52px;
+        height: 52px;
+        margin-bottom: 8px;
+        padding: 5px;
+        border-radius: 17px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-card h1,
+    #cashier-login .staff-login-panel .cashier-login-card h1 {
+        margin-top: 5px;
+        font-size: 26px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-subtitle,
+    #cashier-login .staff-login-panel .cashier-login-subtitle {
+        margin-top: 5px;
+        font-size: 12px;
+    }
+
+    .staff-role-selector {
+        gap: 7px;
+        margin: 11px 0 0;
+    }
+
+    .staff-role-option {
+        min-height: 44px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-meta,
+    #cashier-login .staff-login-panel .cashier-login-meta {
+        margin-top: 12px;
+    }
+
+    #admin-login .staff-login-panel .cashier-connection-status,
+    #cashier-login .staff-login-panel .cashier-connection-status {
+        margin-top: 8px;
+        padding: 5px 8px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-form,
+    #cashier-login .staff-login-panel .cashier-login-form {
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-field,
+    #cashier-login .staff-login-panel .cashier-login-field {
+        gap: 5px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-field input,
+    #cashier-login .staff-login-panel .cashier-login-field input {
+        min-height: 44px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-submit,
+    #cashier-login .staff-login-panel .cashier-login-submit {
+        min-height: 44px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-footer,
+    #cashier-login .staff-login-panel .cashier-login-footer {
+        margin-top: 8px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .staff-login-panel,
     .staff-login-stage.is-on .staff-login-panel,
