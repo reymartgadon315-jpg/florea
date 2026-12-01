@@ -55,17 +55,21 @@ function request(method, body, authenticated = false) {
     });
 }
 
-test('product catalog accepts URL-encoded asset filenames and rejects raw spaces', () => {
+test('product catalog normalizes legacy asset filenames with spaces', () => {
     const product = { n: 'Lavender Basque Cake', p: '₱ 195' };
     const accepted = validateProductCatalog({
         'Cakes & Pastries': [{ ...product, image: 'assets/Pasted%20Image%205.jpe' }]
     });
-    const rejected = validateProductCatalog({
+    const normalized = validateProductCatalog({
         'Cakes & Pastries': [{ ...product, image: 'assets/Pasted Image 5.jpe' }]
     });
 
     assert.equal(accepted.error, undefined);
-    assert.equal(rejected.error, 'One or more product images are invalid.');
+    assert.equal(normalized.error, undefined);
+    assert.equal(
+        normalized.categories['Cakes & Pastries'][0].image,
+        'assets/Pasted%20Image%205.jpe'
+    );
 });
 
 test('product catalog API shares edits and inventory using the existing inventory record', async () => {

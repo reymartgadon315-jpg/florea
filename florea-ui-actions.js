@@ -911,6 +911,29 @@ window.FloreaCatalogReady = new Promise(resolve => {
         });
     }
 
+    async function uploadHostedProductImage(blob) {
+        const contentType = String(blob.type || '').toLowerCase();
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(contentType)) {
+            throw new Error('Choose a JPG, PNG, or WEBP image.');
+        }
+        const response = await FloreaOrderSync.fetchApi('/api/product-images/upload', {
+            method: 'POST',
+            headers: { 'content-type': contentType },
+            body: blob
+        });
+        let result = {};
+        try {
+            result = await response.json();
+        } catch (error) {
+            if (response.ok) throw new Error('The image server returned an invalid response.');
+        }
+        if (!response.ok) throw new Error(result.error || `Image upload failed (${response.status}).`);
+        if (typeof result.url !== 'string' || !/^\/api\/product-images\/[0-9a-f-]{36}$/i.test(result.url)) {
+            throw new Error('The image server returned an invalid image URL.');
+        }
+        return result.url;
+    }
+
     function bindProductImagePicker(root) {
         const input = root.querySelector('[data-product-image-input], [name="productImage"]');
         const previewWrap = root.querySelector('[data-product-image-preview-wrap]');
@@ -998,23 +1021,9 @@ window.FloreaCatalogReady = new Promise(resolve => {
                         setStatus('Original image ready to save on this device.');
                         return dataUrl;
                     }
-                    const response = await FloreaOrderSync.fetchApi('/api/product-images/upload', {
-                        method: 'POST',
-                        headers: { 'content-type': contentType },
-                        body: file
-                    });
-                    let result = {};
-                    try {
-                        result = await response.json();
-                    } catch (error) {
-                        if (response.ok) throw new Error('The image server returned an invalid response.');
-                    }
-                    if (!response.ok) throw new Error(result.error || `Image upload failed (${response.status}).`);
-                    if (typeof result.url !== 'string' || !/^\/api\/product-images\/[0-9a-f-]{36}$/i.test(result.url)) {
-                        throw new Error('The image server returned an invalid image URL.');
-                    }
+                    const imageUrl = await uploadHostedProductImage(file);
                     setStatus('Image uploaded successfully.');
-                    return result.url;
+                    return imageUrl;
                 } catch (error) {
                     setStatus(error.message, 'error');
                     throw error;
@@ -1170,6 +1179,25 @@ window.FloreaCatalogReady = new Promise(resolve => {
                 throw new Error(`Could not save product inventory: ${error.message}`);
             }
             return true;
+        }
+
+        const legacyDataUrlPattern = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/i;
+        for (const product of Object.values(products).flat()) {
+            if (typeof product.image !== 'string' || !product.image.startsWith('data:')) continue;
+            const match = product.image.match(legacyDataUrlPattern);
+            if (!match) {
+                throw new Error(`The saved image for ${product.n} is invalid. Re-upload it as JPG, PNG, or WEBP.`);
+            }
+            const binary = atob(match[2]);
+            const bytes = new Uint8Array(binary.length);
+            for (let index = 0; index < binary.length; index += 1) {
+                bytes[index] = binary.charCodeAt(index);
+            }
+            const blob = new Blob([bytes], { type: match[1].toLowerCase() });
+            if (blob.size === 0 || blob.size > 5 * 1024 * 1024) {
+                throw new Error(`The saved image for ${product.n} exceeds the 5 MB limit. Re-upload a smaller image.`);
+            }
+            product.image = await uploadHostedProductImage(blob);
         }
 
         const result = await FloreaOrderSync.request('/api/products', {

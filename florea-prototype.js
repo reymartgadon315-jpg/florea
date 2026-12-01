@@ -417,8 +417,8 @@
             }, ],
         };
         const CATALOG_ORDER = ['Coffee', 'Flavored Coffee', 'Premium Latte', 'Matcha', 'Refreshers', 'Frappe', 'Rice Meals', 'Finger Foods', 'Pasta', 'Cakes & Pastries'];
-        const HIDDEN_CATALOG_CATEGORIES = new Set(['Cakes & Pastries', 'Flowers', 'Bouquets']);
-        const CUSTOMER_CATALOG_ORDER = CATALOG_ORDER.filter(category => !HIDDEN_CATALOG_CATEGORIES.has(category));
+        const HIDDEN_CATALOG_CATEGORIES = new Set(['Flowers', 'Bouquets']);
+        let CUSTOMER_CATALOG_ORDER = CATALOG_ORDER.filter(category => !HIDDEN_CATALOG_CATEGORIES.has(category));
         const DRINK_CATEGORIES = ['Coffee', 'Flavored Coffee', 'Premium Latte', 'Matcha', 'Refreshers', 'Frappe'];
         const HOT_DRINK_CATEGORIES = ['Coffee', 'Flavored Coffee', 'Premium Latte', 'Matcha'];
         let currentCategory = 'Coffee';
@@ -484,6 +484,7 @@
 
         function renderCatalogChips() {
             const wrap = document.getElementById('catalog-chips');
+            if (!wrap) return;
             wrap.innerHTML = CUSTOMER_CATALOG_ORDER.map(cat =>
                 `<button type="button" class="chip${cat===currentCategory?' active':''}" data-category="${escapeCatalogText(cat)}">${escapeCatalogText(cat)}</button>`
             ).join('');
@@ -2579,6 +2580,12 @@ window.FloreaProducts = PRODUCTS;
 window.FloreaCategories = CATALOG_ORDER;
 window.setCatalogSortMode = setCatalogSortMode;
 window.refreshFloreaCatalog = () => {
+    CUSTOMER_CATALOG_ORDER = CATALOG_ORDER.filter(category => !HIDDEN_CATALOG_CATEGORIES.has(category));
+    if (!CUSTOMER_CATALOG_ORDER.includes(currentCategory)) {
+        currentCategory = CUSTOMER_CATALOG_ORDER[0] || '';
+    }
+    renderCatalogChips();
+    renderFeaturedToday();
     renderCatalogProducts(activeCatalogCategory, activeCatalogSearch);
     renderBestSellerCards();
     renderFeaturedRatings();

@@ -7,11 +7,20 @@ export function validateProductCatalog(categories) {
     if (!categories || typeof categories !== 'object' || Array.isArray(categories)) {
         return { error: 'Product categories must be a JSON object.' };
     }
-    if (Buffer.byteLength(JSON.stringify(categories), 'utf8') > maxCatalogBytes) {
+    const normalizedCategories = JSON.parse(JSON.stringify(categories));
+    for (const products of Object.values(normalizedCategories)) {
+        if (!Array.isArray(products)) continue;
+        for (const product of products) {
+            if (product && typeof product.image === 'string' && product.image.startsWith('assets/')) {
+                product.image = encodeURI(product.image);
+            }
+        }
+    }
+    if (Buffer.byteLength(JSON.stringify(normalizedCategories), 'utf8') > maxCatalogBytes) {
         return { error: 'The product catalog is too large to save.' };
     }
 
-    const categoryEntries = Object.entries(categories);
+    const categoryEntries = Object.entries(normalizedCategories);
     if (categoryEntries.length === 0 || categoryEntries.length > 50) {
         return { error: 'The catalog must contain between 1 and 50 categories.' };
     }
@@ -81,5 +90,5 @@ export function validateProductCatalog(categories) {
     }
 
     if (productCount > 500) return { error: 'The catalog cannot contain more than 500 products.' };
-    return { categories: JSON.parse(JSON.stringify(categories)) };
+    return { categories: normalizedCategories };
 }
