@@ -4,55 +4,14 @@
 
     function createSoundController() {
         const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-        const preferenceKey = 'florea-staff-lamp-sound';
-        const buttons = new Set();
         const activeSources = new Set();
         let available = Boolean(AudioContextConstructor);
         let enabled = available;
         let audioContext = null;
         let outputGain = null;
         let noiseBuffer = null;
-        let lampIsOn = false;
         let transitionId = 0;
         let hum = null;
-
-        try {
-            enabled = available && sessionStorage.getItem(preferenceKey) !== 'off';
-        } catch (error) {
-            console.warn('Unable to read the lamp sound preference.', error);
-        }
-
-        function updateButton(button) {
-            const label = button.querySelector('[data-lamp-sound-label]');
-            const wave = button.querySelector('[data-sound-wave]');
-            const mute = button.querySelector('[data-sound-mute]');
-            if (label) label.textContent = !available ? 'Sound unavailable' : enabled ? 'Sound on' : 'Sound off';
-            button.disabled = !available;
-            button.setAttribute('aria-pressed', String(enabled));
-            button.setAttribute('aria-label', !available
-                ? 'Lamp sound unavailable'
-                : enabled ? 'Turn lamp sound off' : 'Turn lamp sound on');
-            if (wave) {
-                if (enabled && available) wave.removeAttribute('hidden');
-                else wave.setAttribute('hidden', '');
-            }
-            if (mute) {
-                if (enabled && available) mute.setAttribute('hidden', '');
-                else mute.removeAttribute('hidden');
-            }
-        }
-
-        function updateButtons() {
-            buttons.forEach(updateButton);
-        }
-
-        function savePreference() {
-            try {
-                sessionStorage.setItem(preferenceKey, enabled ? 'on' : 'off');
-            } catch (error) {
-                console.warn('Unable to save the lamp sound preference for this session.', error);
-            }
-        }
 
         function getAudioContext() {
             if (!available) throw new Error('Web Audio is not available in this browser.');
@@ -188,7 +147,6 @@
             enabled = false;
             transitionId += 1;
             stopHum();
-            updateButtons();
             console.warn('Lamp sound is unavailable; the lamp interaction remains active.', error);
         }
 
@@ -205,7 +163,6 @@
         }
 
         function transition(nextState) {
-            lampIsOn = nextState;
             const currentTransition = ++transitionId;
             if (!nextState) stopHum();
             if (!available || !enabled) return;
@@ -242,47 +199,6 @@
             }
         }
 
-        async function toggle() {
-            if (!available) return;
-            if (enabled) {
-                enabled = false;
-                transitionId += 1;
-                stopHum();
-                savePreference();
-                updateButtons();
-                return;
-            }
-
-            try {
-                const context = getAudioContext();
-                await context.resume();
-                if (context.state !== 'running') {
-                    throw new Error('The browser did not activate audio after the sound-toggle gesture.');
-                }
-                enabled = true;
-                savePreference();
-                updateButtons();
-                if (lampIsOn) startHum(context, context.currentTime);
-            } catch (error) {
-                setUnavailable(error);
-            }
-        }
-
-        function attachButton(button) {
-            buttons.add(button);
-            updateButton(button);
-            const onClick = event => {
-                event.preventDefault();
-                event.stopPropagation();
-                toggle();
-            };
-            button.addEventListener('click', onClick);
-            return () => {
-                button.removeEventListener('click', onClick);
-                buttons.delete(button);
-            };
-        }
-
         function cleanup() {
             transitionId += 1;
             stopHum();
@@ -308,7 +224,7 @@
             }
         }
 
-        return { attachButton, cleanup, unlockFromGesture, transition };
+        return { cleanup, unlockFromGesture, transition };
     }
 
     function lampArtwork(instanceId) {
@@ -344,6 +260,12 @@
                     <radialGradient id="lamp-glow-${instanceId}">
                         <stop offset="0" stop-color="#ffc75f" stop-opacity=".36"/>
                         <stop offset="1" stop-color="#ffc75f" stop-opacity="0"/>
+                    </radialGradient>
+                    <radialGradient id="lamp-bulb-glow-${instanceId}">
+                        <stop offset="0" stop-color="#fffef4" stop-opacity="1"/>
+                        <stop offset=".28" stop-color="#fff3cc" stop-opacity=".98"/>
+                        <stop offset=".68" stop-color="#ffd36f" stop-opacity=".9"/>
+                        <stop offset="1" stop-color="#ffbd4f" stop-opacity=".35"/>
                     </radialGradient>
                     <filter id="lamp-soft-glow-${instanceId}" x="-40%" y="-30%" width="180%" height="180%">
                         <feGaussianBlur stdDeviation="18"/>
@@ -383,6 +305,9 @@
                         filter="url(#lamp-off-cover-soft-${instanceId})"/>
                     <ellipse cx="570" cy="183" rx="62" ry="19" transform="rotate(-26 570 183)"/>
                 </g>
+                <image class="staff-lamp-bulb-photo" href="assets/florea-anglepoise-lamp.png"
+                    x="0" y="0" width="785" height="768" preserveAspectRatio="none"
+                    clip-path="url(#lamp-head-opening-${instanceId})" aria-hidden="true"/>
                 <circle class="staff-lamp-head-glow" cx="563" cy="165" r="175"
                     fill="url(#lamp-head-halo-${instanceId})" filter="url(#lamp-head-halo-soft-${instanceId})"/>
                 <g class="staff-lamp-particles" aria-hidden="true">
@@ -412,7 +337,7 @@
                     <circle class="staff-lamp-particle" cx="653" cy="535" r="5.8"/>
                 </g>
                 <ellipse class="staff-lamp-bulb" cx="548" cy="178" rx="40" ry="25"
-                    fill="url(#lamp-glow-${instanceId})" filter="url(#lamp-soft-glow-${instanceId})"
+                    fill="url(#lamp-bulb-glow-${instanceId})"
                     clip-path="url(#lamp-head-opening-${instanceId})"/>
                 <path d="M391 147 L391 347" class="staff-lamp-chain-shadow" data-chain-shadow/>
                 <g class="staff-lamp-pull-chain" data-pull-chain tabindex="0" role="button"
@@ -443,14 +368,6 @@
         scene.innerHTML = `${lampArtwork(instanceId)}
             <p class="staff-lamp-instruction">
                 <span data-lamp-instruction aria-live="polite">Tap or pull the hanging chain down to turn on the staff login</span>
-                <button class="staff-lamp-sound-toggle" type="button" data-lamp-sound-toggle aria-pressed="true">
-                    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-                        <path d="M3 8v4h3l4 3V5L6 8H3z"></path>
-                        <path data-sound-wave d="M13 7a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"></path>
-                        <path data-sound-mute d="m13 8 4 4m0-4-4 4" hidden></path>
-                    </svg>
-                    <span data-lamp-sound-label>Sound on</span>
-                </button>
             </p>`;
         const svg = scene.querySelector('svg');
         const chain = scene.querySelector('[data-pull-chain]');
@@ -461,9 +378,7 @@
         const ball = scene.querySelector('[data-chain-ball]');
         const ballHighlight = scene.querySelector('[data-chain-ball-highlight]');
         const instruction = scene.querySelector('[data-lamp-instruction]');
-        const soundToggle = scene.querySelector('[data-lamp-sound-toggle]');
         const eventListeners = new AbortController();
-        const detachSoundToggle = soundController.attachButton(soundToggle);
         const links = Array.from({ length: chainLinkCount }, () => {
             const link = document.createElementNS(svgNamespace, 'ellipse');
             link.setAttribute('class', 'staff-lamp-chain-link');
@@ -693,7 +608,6 @@
             if (destroyed) return;
             destroyed = true;
             eventListeners.abort();
-            detachSoundToggle();
             if (introObserver) introObserver.disconnect();
             [closeTimer, startupFlickerTimer, switchingTimer, keyReleaseTimer].forEach(timer => {
                 if (timer !== null) window.clearTimeout(timer);

@@ -8424,16 +8424,25 @@ body.admin-view #admin-login > div:first-child,
     opacity: 1;
 }
 
+.staff-lamp-bulb-photo {
+    opacity: 0;
+    filter: brightness(1.08) saturate(1.12);
+    pointer-events: none;
+}
+
 .staff-login-stage.is-on .staff-lamp-head-glow {
     opacity: 1;
 }
 
-.staff-login-stage.is-on .staff-lamp-bulb {
+.staff-login-stage.is-on .staff-lamp-bulb,
+.staff-login-stage.is-startup-flicker .staff-lamp-bulb {
     filter: drop-shadow(0 0 12px #ffd176);
 }
 
+.staff-login-stage.is-startup-flicker .staff-lamp-bulb-photo,
 .staff-login-stage.is-startup-flicker .staff-lamp-bulb {
     animation: staff-lamp-startup-flicker 2.1s steps(1, end) both;
+    transition: none;
 }
 
 @keyframes staff-lamp-startup-flicker {
@@ -8511,60 +8520,6 @@ body.admin-view #admin-login > div:first-child,
     line-height: 1.5;
     text-align: center;
     transition: color .35s ease;
-}
-
-.staff-lamp-sound-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 27px;
-    padding: 4px 10px;
-    border: 1px solid rgba(220, 178, 104, .34);
-    border-radius: 999px;
-    background: rgba(19, 15, 12, .72);
-    color: rgba(242, 207, 138, .88);
-    font: inherit;
-    font-size: 11px;
-    letter-spacing: .04em;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: color .2s ease, border-color .2s ease, background .2s ease;
-}
-
-.staff-lamp-sound-toggle svg {
-    width: 14px;
-    height: 14px;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.5;
-}
-
-.staff-lamp-sound-toggle svg [hidden] {
-    display: none;
-}
-
-.staff-lamp-sound-toggle:hover,
-.staff-lamp-sound-toggle:focus-visible {
-    border-color: rgba(242, 207, 138, .8);
-    background: rgba(55, 39, 23, .86);
-    color: #ffe4a8;
-}
-
-.staff-lamp-sound-toggle:focus-visible {
-    outline: 2px solid rgba(242, 207, 138, .65);
-    outline-offset: 3px;
-}
-
-.staff-lamp-sound-toggle[aria-pressed="false"] {
-    color: rgba(250, 233, 206, .62);
-}
-
-.staff-lamp-sound-toggle:disabled {
-    cursor: not-allowed;
-    opacity: .6;
 }
 
 .staff-login-stage.is-on .staff-lamp-instruction {
@@ -8749,12 +8704,6 @@ body.admin-view #admin-login > div:first-child,
     .staff-lamp-instruction {
         margin-top: 0;
         font-size: 12px;
-    }
-
-    .staff-lamp-sound-toggle {
-        min-height: 25px;
-        padding: 3px 9px;
-        font-size: 10px;
     }
 
     .staff-login-panel {
@@ -9034,7 +8983,7 @@ body.admin-view #admin-login > div:first-child,
     }
 
     #admin-login .staff-login-stage.is-on .staff-lamp-scene {
-        width: min(100%, 180px);
+        width: min(100%, 230px);
     }
 
     #admin-login .staff-login-stage.is-on .staff-lamp-pull-chain [data-chain-hit] {
