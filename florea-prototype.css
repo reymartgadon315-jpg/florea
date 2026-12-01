@@ -1793,22 +1793,23 @@
 
         #product-details #product-category {
             padding: 6px 11px;
-            font-size: 12px;
-            font-weight: 700;
+            font-size: 14px;
+            font-weight: 600;
         }
 
         #product-details #product-name {
             margin-top: 12px;
-            font-size: 25px;
-            line-height: 1.25;
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.2;
             letter-spacing: -.02em;
         }
 
         #product-details #product-price {
             margin-top: 12px;
-            color: var(--blush-deep);
-            font-size: 27px;
-            font-weight: 800;
+            color: #75401E;
+            font-size: 24px;
+            font-weight: 700;
             line-height: 1.2;
         }
 
@@ -1821,14 +1822,15 @@
         #product-details .product-description {
             margin-top: 18px;
             color: var(--ink-soft);
-            font-size: 15px;
-            line-height: 1.65;
+            font-size: 16px;
+            line-height: 1.5;
         }
 
         #product-details #product-drink-options > p,
         #product-details #product-temperature-group > p,
         #product-details .product-details-content > p[style*="font-weight:700"] {
-            font-size: 14px !important;
+            font-size: 17px !important;
+            font-weight: 700 !important;
         }
 
         #product-details #product-size-options .chip,
@@ -6785,7 +6787,7 @@ body.customer-view #product-details #product-rating .rating-star {
     align-items: center;
     justify-content: center;
     padding: 0;
-    font-size: 20px;
+    font-size: 15px;
     line-height: 24px;
     text-shadow: 0 1px 1px rgba(74, 42, 20, .12);
 }
@@ -6805,14 +6807,16 @@ body.customer-view #product-details #product-rating .rating-summary {
     flex: 0 0 auto;
     justify-content: center;
     padding: 5px 8px;
-    font-size: 12px;
+    font-size: 15px;
+    font-weight: 500;
 }
 
 body.customer-view #product-details #product-rating .rating-review-count {
     display: block;
     margin-top: 3px;
     color: #786758;
-    font-size: 12px;
+    font-size: 14px;
+    font-weight: 400;
     line-height: 1.3;
 }
 
@@ -9825,7 +9829,9 @@ body.admin-view #admin-login > div:first-child,
     }
 
     body.customer-view #product-details #product-name {
-        font-size: clamp(30px, 3vw, 42px);
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.2;
     }
 
     body.customer-view #product-details #add-to-selection-btn {
@@ -10323,26 +10329,33 @@ body.customer-view #product-details #product-category {
     background: #F2E9D9;
     color: #75401E;
     font-family: 'Poppins', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 body.customer-view #product-details #product-name {
+    color: #49301D;
     max-width: 100%;
-    margin: 10px 0 6px;
+    margin: 10px 0 4px;
     font-size: 28px;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.2;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow-wrap: anywhere;
 }
 
 body.customer-view #product-details #product-rating {
-    margin-top: 6px;
+    margin-top: 4px;
 }
 
 body.customer-view #product-details #product-price {
-    margin: 12px 0 6px;
+    margin: 8px 0 5px;
     color: #75401E;
-    font-size: 30px;
-    font-weight: 800;
+    font-size: 24px;
+    font-weight: 700;
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
 }
@@ -10352,8 +10365,18 @@ body.customer-view #product-details #product-stock-status {
     background: #E4EDDC;
     color: #536B47;
     font-family: 'Poppins', Arial, sans-serif;
-    font-size: 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+body.customer-view #product-details #product-drink-options > p,
+body.customer-view #product-details #product-temperature-group > p,
+body.customer-view #product-details .product-details-content > p[style*="font-weight:700"] {
+    margin-bottom: 8px;
+    color: #49301D;
+    font-size: 17px;
     font-weight: 700;
+    line-height: 1.2;
 }
 
 body.customer-view #product-details #product-drink-options {
@@ -10391,11 +10414,11 @@ body.customer-view #product-details #product-wrap-options .chip.active {
 }
 
 body.customer-view #product-details .product-description {
-    margin-top: 14px;
+    margin-top: 12px;
     color: #786758;
     font-family: 'Poppins', Arial, sans-serif;
-    font-size: 15px;
-    line-height: 1.65;
+    font-size: 16px;
+    line-height: 1.5;
 }
 
 body.customer-view #product-details #add-to-selection-btn,
