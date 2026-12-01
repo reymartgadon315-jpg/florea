@@ -355,6 +355,89 @@
                 min-height: 320px;
             }
         }
+
+        @media (max-width: 700px) {
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 10px;
+                padding: 12px 14px;
+            }
+
+            .dashboard-status {
+                flex-wrap: wrap;
+                gap: 8px;
+                font-size: 12px;
+            }
+
+            .stats-bar {
+                gap: 8px;
+                padding: 12px 14px;
+            }
+
+            .stat-value {
+                font-size: clamp(20px, 7vw, 26px);
+            }
+
+            .cashier-container {
+                box-sizing: border-box;
+                height: auto;
+                min-height: calc(100dvh - 150px);
+                overflow: visible;
+                padding: 14px;
+            }
+
+            .cashier-section {
+                box-sizing: border-box;
+                min-height: 280px;
+                padding: 14px;
+            }
+
+            .order-actions button {
+                min-height: 44px;
+            }
+        }
+
+        @media (orientation: landscape) and (max-height: 600px) and (min-width: 560px) {
+            .topbar {
+                align-items: center;
+                flex-direction: row;
+                gap: 12px;
+                padding: 8px 14px;
+            }
+
+            .dashboard-title {
+                font-size: 18px;
+            }
+
+            .dashboard-status {
+                flex-wrap: wrap;
+                gap: 8px;
+                font-size: 12px;
+            }
+
+            .stats-bar {
+                padding: 8px 14px;
+            }
+
+            .stat-value {
+                font-size: 22px;
+            }
+
+            .cashier-container {
+                box-sizing: border-box;
+                height: calc(100dvh - 126px);
+                min-height: 220px;
+                padding: 10px;
+                gap: 10px;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .cashier-section {
+                min-height: 0;
+                padding: 12px;
+            }
+        }
     </style>
 </head>
 

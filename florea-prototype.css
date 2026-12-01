@@ -9792,3 +9792,183 @@ body.admin-view #admin-login > div:first-child,
         grid-template-columns: minmax(0, 1fr) !important;
     }
 }
+
+@media (orientation: landscape) and (max-height: 700px) and (min-width: 601px) and (max-width: 900px) {
+    body.admin-view .admin-topbar {
+        min-height: 56px;
+        padding: 8px 14px;
+    }
+
+    body.admin-view .admin-body {
+        min-height: calc(100dvh - 56px);
+    }
+
+    body.admin-view .admin-content {
+        padding: 12px 16px 24px;
+    }
+
+    body.admin-view .admin-dashboard-panels {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
+}
+
+@media (orientation: landscape) and (max-height: 700px) {
+    #admin-login .cashier-login-page,
+    #cashier-login .cashier-login-page {
+        padding: 8px 12px;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .staff-login-stage {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+        align-content: center;
+        justify-items: stretch;
+        gap: clamp(8px, 2vw, 20px);
+        min-height: calc(100dvh - 16px);
+    }
+
+    .staff-lamp-scene {
+        width: 100%;
+    }
+
+    .staff-lamp-art {
+        width: min(100%, calc((100dvh - 72px) * 1.02), 560px);
+        max-height: 72dvh;
+    }
+
+    .staff-login-stage.is-on .staff-login-panel {
+        width: 100%;
+        margin-top: 0;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-card,
+    #cashier-login .staff-login-panel .cashier-login-card {
+        padding: 14px 18px 12px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-logo,
+    #cashier-login .staff-login-panel .cashier-login-logo {
+        width: 44px;
+        height: 44px;
+        margin-bottom: 6px;
+        padding: 4px;
+        border-radius: 14px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-card h1,
+    #cashier-login .staff-login-panel .cashier-login-card h1 {
+        margin-top: 4px;
+        font-size: 23px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-subtitle,
+    #cashier-login .staff-login-panel .cashier-login-subtitle {
+        margin-top: 4px;
+        font-size: 11px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-meta,
+    #cashier-login .staff-login-panel .cashier-login-meta {
+        margin-top: 7px;
+    }
+
+    #admin-login .staff-login-panel .cashier-connection-status,
+    #cashier-login .staff-login-panel .cashier-connection-status {
+        margin-top: 5px;
+        padding: 4px 7px;
+    }
+
+    #admin-login .staff-login-panel .staff-role-selector,
+    #cashier-login .staff-login-panel .staff-role-selector {
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    #admin-login .staff-login-panel .staff-role-option,
+    #cashier-login .staff-login-panel .staff-role-option {
+        min-height: 44px;
+        padding: 6px 8px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-form,
+    #cashier-login .staff-login-panel .cashier-login-form {
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-field input,
+    #cashier-login .staff-login-panel .cashier-login-field input,
+    #admin-login .staff-login-panel .cashier-login-submit,
+    #cashier-login .staff-login-panel .cashier-login-submit {
+        min-height: 44px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-footer,
+    #cashier-login .staff-login-panel .cashier-login-footer {
+        display: none;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 700px) and (max-width: 760px) {
+    .staff-login-stage {
+        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+        gap: 8px;
+    }
+
+    #admin-login .staff-login-panel,
+    #cashier-login .staff-login-panel {
+        width: 100%;
+    }
+
+    #admin-login .staff-login-panel::before,
+    #cashier-login .staff-login-panel::before {
+        inset: 0;
+    }
+
+    html:has(body.staff-portal-view #admin-login.active),
+    body.staff-portal-view:has(#admin-login.active) {
+        height: auto !important;
+        min-height: 100dvh !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+    }
+
+    body.staff-portal-view:has(#admin-login.active) {
+        position: static !important;
+        inset: auto;
+        touch-action: auto;
+    }
+
+    body.staff-portal-view:has(#admin-login.active) .app,
+    body.staff-portal-view:has(#admin-login.active) .main,
+    body.staff-portal-view:has(#admin-login.active) .stage-wrap,
+    body.staff-portal-view:has(#admin-login.active) .stage,
+    body.staff-portal-view:has(#admin-login.active) #admin-login.active {
+        height: auto !important;
+        min-height: 100dvh !important;
+        overflow: visible !important;
+    }
+
+    body.staff-portal-view:has(#admin-login.active) #admin-login .cashier-login-page {
+        height: auto !important;
+        min-height: 100dvh !important;
+        overflow-y: auto !important;
+    }
+
+    #admin-login .staff-login-stage {
+        height: auto !important;
+        min-height: calc(100dvh - 16px) !important;
+        align-content: start;
+        overflow: visible !important;
+    }
+
+    #admin-login .staff-login-stage.is-on .staff-lamp-scene {
+        width: 100%;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-card,
+    #cashier-login .staff-login-panel .cashier-login-card {
+        padding: 12px 14px 10px;
+    }
+}
