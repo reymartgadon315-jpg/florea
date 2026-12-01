@@ -10007,3 +10007,170 @@ body.admin-view #admin-login > div:first-child,
         padding: 12px 14px 10px;
     }
 }
+
+/* Premium Poppins typography and catalog spacing */
+body.customer-view,
+body.customer-view button,
+body.customer-view input,
+body.customer-view .customer-catalog-card,
+body.customer-view .customer-featured-card {
+    font-family: 'Poppins', Arial, sans-serif;
+}
+
+body.customer-view .customer-category-rail {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+body.customer-view .customer-category-rail::-webkit-scrollbar {
+    display: none;
+}
+
+body.customer-view .customer-category-rail .chip {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+body.customer-view .customer-catalog-card,
+body.customer-view .customer-featured-card {
+    min-width: 0;
+}
+
+body.customer-view .customer-catalog-card__name,
+body.customer-view .customer-featured-card__name {
+    color: #3E230E;
+    font-family: 'Poppins', Arial, sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.28;
+    overflow-wrap: anywhere;
+}
+
+body.customer-view .customer-catalog-card__description,
+body.customer-view .customer-featured-card__category {
+    color: #786758;
+    font-family: 'Poppins', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.45;
+}
+
+body.customer-view .customer-catalog-card__description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+body.customer-view .customer-catalog-card__price,
+body.customer-view .customer-featured-card__price,
+body.customer-view #product-price {
+    color: #3E230E;
+    font-family: 'Poppins', Arial, sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+body.customer-view #product-size-options .chip,
+body.customer-view #product-temperature-options .chip,
+body.customer-view #product-wrap-options .chip {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+body.customer-view .customer-stock-badge,
+body.customer-view .customer-catalog-card__footer .badge {
+    font-size: 12px !important;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+body.customer-view .customer-catalog-card__rating {
+    width: 100%;
+    min-width: 0;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid rgba(140, 122, 104, .22);
+}
+
+body.customer-view .customer-catalog-card__rating .rating-star {
+    font-size: 17px;
+}
+
+body.customer-view .customer-catalog-card__rating .rating-summary {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+body.customer-view .customer-catalog-card__rating .rating-summary strong,
+body.customer-view .customer-catalog-card__rating .rating-summary span,
+body.customer-view .customer-catalog-card__rating .rating-review-count {
+    font-family: 'Poppins', Arial, sans-serif;
+}
+
+body.customer-view .customer-catalog-card__rating .rating-review-count {
+    color: #786758;
+    font-size: 11px;
+}
+
+body.customer-view .customer-catalog-card__footer {
+    border-top: 1px solid rgba(140, 122, 104, .22);
+}
+
+@media (max-width: 767px) {
+    body.customer-view #catalog #catalog-grid,
+    body.customer-view #menu-home #customer-featured-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body.customer-view .customer-category-rail {
+        width: 100%;
+        max-width: 100%;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    body.customer-view .customer-category-rail .chip {
+        font-size: 16px;
+    }
+
+    body.customer-view .customer-catalog-card__name,
+    body.customer-view .customer-featured-card__name {
+        min-height: 44px;
+        font-size: 18px;
+        line-height: 1.28;
+    }
+
+    body.customer-view .customer-catalog-card__description,
+    body.customer-view .customer-featured-card__category {
+        min-height: 3.6em;
+        font-size: 13px;
+        line-height: 1.38;
+    }
+
+    body.customer-view .customer-catalog-card__price,
+    body.customer-view .customer-featured-card__price,
+    body.customer-view #product-price {
+        font-size: 18px;
+    }
+
+    body.customer-view .customer-stock-badge,
+    body.customer-view .customer-catalog-card__footer .badge {
+        font-size: 11px !important;
+    }
+
+    body.customer-view .customer-catalog-card__rating .rating-star {
+        font-size: 16px;
+    }
+
+    body.customer-view .customer-catalog-card__rating .rating-summary {
+        font-size: 11px;
+    }
+}
