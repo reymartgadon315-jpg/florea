@@ -839,7 +839,7 @@
             margin-top: 4px;
             color: var(--rosewood);
             font-size: 15px;
-            font-weight: 700;
+            font-weight: 600;
         }
 
         .screen button,
@@ -1136,7 +1136,7 @@
         .customer-catalog-card__price {
             color: var(--rosewood);
             font-size: 16px;
-            font-weight: 800;
+            font-weight: 600;
         }
 
         .customer-catalog-card__footer {
@@ -1809,7 +1809,7 @@
             margin-top: 12px;
             color: #75401E;
             font-size: 24px;
-            font-weight: 700;
+            font-weight: 600;
             line-height: 1.2;
         }
 
@@ -6394,7 +6394,7 @@ body.customer-view #catalog .customer-catalog-card__price {
     min-width: 0;
     color: #3B220F;
     font-size: 13px;
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1.25;
     overflow-wrap: anywhere;
 }
@@ -6658,7 +6658,7 @@ body.customer-view #menu-home .customer-catalog-card__price {
     min-width: 0;
     color: #3B220F;
     font-size: 13px;
-    font-weight: 800;
+    font-weight: 600;
 }
 
 body.customer-view #menu-home .customer-catalog-card__footer > .customer-stock-badge {
@@ -10166,7 +10166,7 @@ body.customer-view #product-price {
     color: #3E230E;
     font-family: 'Poppins', Arial, sans-serif;
     font-size: 21px;
-    font-weight: 800;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     line-height: 1.25;
     overflow-wrap: anywhere;
@@ -10384,7 +10384,7 @@ body.customer-view #product-details #product-price {
     margin: 8px 0 5px;
     color: #75401E;
     font-size: 24px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
 }
@@ -10649,7 +10649,7 @@ body.customer-view #menu-home .customer-catalog-card__price {
     color: #49301D;
     font-family: 'Poppins', Arial, sans-serif;
     font-size: 19px;
-    font-weight: 800;
+    font-weight: 600;
 }
 
 body.customer-view #catalog .customer-catalog-card__footer,
@@ -10926,7 +10926,7 @@ body.customer-view #menu-home .customer-catalog-card__price {
     color: #49301D;
     font-family: 'Poppins', Arial, sans-serif;
     font-size: 17px;
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1.2;
     white-space: nowrap;
     overflow: hidden;
@@ -11121,7 +11121,7 @@ body.customer-view #menu-home #customer-featured-grid .customer-catalog-card__pr
     color: #49301D;
     font-family: 'Poppins', Arial, sans-serif;
     font-size: 21px;
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1.25;
     text-overflow: ellipsis;
     white-space: nowrap;
