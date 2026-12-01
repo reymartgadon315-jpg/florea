@@ -9,7 +9,21 @@ window.FloreaCatalogReady = new Promise(resolve => {
         const stockStorageKey = 'florea-inventory-stock';
         const sharedInventoryStorageKey = 'florea-inventory-state';
         const profileStorageKey = 'florea-store-profile';
-        const hiddenInventoryCategories = new Set(['flowers', 'bouquets']);
+        const hiddenFlowerCategories = new Set(['flowers', 'bouquets']);
+        const hiddenFlowerItemNames = new Set([
+            'ecuadorian roses (6pc)',
+            'sunflower stem',
+            'dutch tulip (single)',
+            'daisy mix stem',
+            'lavender bunch',
+            'cherry blossom stem',
+            'sweetheart peony bouquet',
+            'tulip garden box',
+            "rose & baby's breath bunch",
+            'ecuadorian roses',
+            'dutch tulip',
+            'kraft wrap paper'
+        ]);
         const products = window.FloreaProducts;
         const categories = window.FloreaCategories;
         const defaultCategoryOrder = [...categories];
@@ -76,6 +90,20 @@ window.FloreaCatalogReady = new Promise(resolve => {
         let catalogRefreshInProgress = false;
         let catalogLoadPromise = Promise.resolve();
         let inventoryLoadPromise = Promise.resolve();
+
+        function isVisibleAdminInventoryItem(item) {
+            const category = String(item.category || '').trim().toLowerCase();
+            const name = String(item.name || '').trim().toLowerCase();
+            return item.available !== false &&
+                !hiddenFlowerCategories.has(category) &&
+                !hiddenFlowerItemNames.has(name);
+        }
+
+        function withoutFlowerCategories(savedCategories) {
+            return Object.fromEntries(Object.entries(savedCategories).filter(([category]) =>
+                !hiddenFlowerCategories.has(String(category).trim().toLowerCase())
+            ));
+        }
 
         function escapeHtml(value) {
             return String(value).replace(/[&<>"']/g, character => ({
@@ -153,10 +181,7 @@ window.FloreaCatalogReady = new Promise(resolve => {
             const body = document.getElementById('inventory-items');
             if (!section || !body) return;
             const items = Array.isArray(inventory.items) ? inventory.items : [];
-            const visibleItems = items.filter(item =>
-                item.available !== false &&
-                !hiddenInventoryCategories.has(String(item.category || '').trim().toLowerCase())
-            );
+            const visibleItems = items.filter(isVisibleAdminInventoryItem);
             const statuses = visibleItems.map(item =>
                 item.quantity <= 0 ? 'out' : item.quantity <= item.reorderLevel ? 'low' : 'in'
             );
@@ -487,7 +512,7 @@ window.FloreaCatalogReady = new Promise(resolve => {
             renderProductCatalog();
             const orderCount = adminOrders.length;
             const lowStock = (adminInventory?.items || []).filter(item =>
-                item.quantity <= item.reorderLevel
+                isVisibleAdminInventoryItem(item) && item.quantity <= item.reorderLevel
             );
             const today = new Date();
             const todaysOrders = adminOrders.filter(order => {
@@ -512,7 +537,9 @@ window.FloreaCatalogReady = new Promise(resolve => {
             setText('admin-low-stock-count', String(lowStock.length));
             setText('sales-transactions-today', String(paidTodayCount));
             setText('sales-receipts-generated', String(adminOrders.filter(isRecordedSale).length));
-            setText('sales-stock-syncs', String((adminInventory?.items || []).filter(item => item.type === 'product').length));
+            setText('sales-stock-syncs', String((adminInventory?.items || []).filter(item =>
+                isVisibleAdminInventoryItem(item) && item.type === 'product'
+            ).length));
 
             const orderBody = document.getElementById('admin-order-rows');
             if (orderBody) {
@@ -579,7 +606,12 @@ window.FloreaCatalogReady = new Promise(resolve => {
                 for (const item of orderItems(order)) {
                     const name = String(item.name || '');
                     const match = Object.entries(products).find(([, list]) => list.some(product => product.n === name));
-                    const category = match?.[0] || 'Catalog item';
+                    const inventoryProduct = adminInventory?.items?.find(inventoryItem =>
+                        inventoryItem.type === 'product' && inventoryItem.name === name
+                    );
+                    const category = match?.[0] || inventoryProduct?.category || 'Catalog item';
+                    if (hiddenFlowerCategories.has(category.trim().toLowerCase()) ||
+                        hiddenFlowerItemNames.has(name.trim().toLowerCase())) continue;
                     const product = match?.[1].find(entry => entry.n === name);
                     const quantity = Number(item.quantity) || 1;
                     const current = productSales.get(name) || {
@@ -1001,11 +1033,12 @@ window.FloreaCatalogReady = new Promise(resolve => {
     }
 
     function applySharedCatalog(savedCategories) {
+        const visibleCategories = withoutFlowerCategories(savedCategories);
         Object.keys(products).forEach(category => delete products[category]);
-        Object.entries(savedCategories).forEach(([category, items]) => {
+        Object.entries(visibleCategories).forEach(([category, items]) => {
             products[category] = items.map(item => ({ ...item }));
         });
-        categories.splice(0, categories.length, ...Object.keys(savedCategories));
+        categories.splice(0, categories.length, ...Object.keys(visibleCategories));
         ensureProductInventoryIds();
         renderCustomCategories();
         updateCategoryOptions();
@@ -1032,7 +1065,8 @@ window.FloreaCatalogReady = new Promise(resolve => {
 
     function applyLegacyCatalog(saved) {
         if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return false;
-        const validCategories = Object.entries(saved).filter(([, items]) =>
+        const validCategories = Object.entries(saved).filter(([category, items]) =>
+            !hiddenFlowerCategories.has(String(category).trim().toLowerCase()) &&
             Array.isArray(items) && items.every(item =>
                 item && typeof item.n === 'string' && typeof item.p === 'string'
             )
@@ -1951,9 +1985,8 @@ window.FloreaCatalogReady = new Promise(resolve => {
             if (!document.body.classList.contains('admin-view')) refreshSharedCatalog();
         }
     }, 10000);
-    const initialCategory = Object.entries(products).find(([, items]) => items.some(item => item.n === 'Sweetheart Peony Bouquet'));
-    const firstProduct = initialCategory || Object.entries(products).find(([, items]) => items.length);
-    if (firstProduct) setEditorProduct(firstProduct[1].find(item => item.n === 'Sweetheart Peony Bouquet') || firstProduct[1][0], firstProduct[0]);
+    const firstProduct = Object.entries(products).find(([, items]) => items.length);
+    if (firstProduct) setEditorProduct(firstProduct[1][0], firstProduct[0]);
 })().catch(error => {
     console.error('Unable to initialize the Floréa management interface.', error);
     resolveFloreaCatalogReady();
