@@ -518,6 +518,7 @@
         const ratingSnapshotStorageKey = 'florea-product-ratings';
         let ratingsReady = false;
         let ratingsLoadInProgress = false;
+        let lastRatingLoadError = '';
 
         function saveRatingSnapshot() {
             try {
@@ -528,15 +529,36 @@
         }
 
         function readRatingSnapshot() {
-            const savedRatings = JSON.parse(localStorage.getItem(ratingSnapshotStorageKey) || '{}');
-            if (!savedRatings || typeof savedRatings !== 'object' || Array.isArray(savedRatings)) return;
-            productRatings.clear();
-            Object.entries(savedRatings).forEach(([name, value]) => {
-                if (typeof name === 'string' && value && Number.isFinite(value.average) &&
-                    Number.isInteger(value.count) && Number.isInteger(value.myRating)) {
+            try {
+                const savedRatings = JSON.parse(localStorage.getItem(ratingSnapshotStorageKey) || '{}');
+                if (!savedRatings || typeof savedRatings !== 'object' || Array.isArray(savedRatings)) return;
+                Object.entries(savedRatings).forEach(([name, value]) => {
+                    if (typeof name === 'string' && value && Number.isFinite(value.average) &&
+                        Number.isInteger(value.count) && Number.isInteger(value.myRating)) {
+                        productRatings.set(name, value);
+                    }
+                });
+            } catch (error) {
+                console.warn('Unable to read the saved rating snapshot.', error);
+            }
+        }
+
+        function mergeProductRatings(ratings) {
+            let changed = false;
+            Object.entries(ratings).forEach(([name, value]) => {
+                if (!name || !value || !Number.isFinite(value.average) ||
+                    !Number.isInteger(value.count) || value.count < 1 ||
+                    !Number.isInteger(value.myRating) || value.myRating < 0 || value.myRating > 5) {
+                    return;
+                }
+                const previous = productRatings.get(name);
+                if (!previous || previous.average !== value.average ||
+                    previous.count !== value.count || previous.myRating !== value.myRating) {
                     productRatings.set(name, value);
+                    changed = true;
                 }
             });
+            return changed;
         }
 
         function renderRating(productName) {
@@ -614,16 +636,21 @@
                 if (!result.ratings || typeof result.ratings !== 'object' || Array.isArray(result.ratings)) {
                     throw new Error('The rating service returned invalid data.');
                 }
-                productRatings.clear();
-                Object.entries(result.ratings).forEach(([name, value]) => productRatings.set(name, value));
-                saveRatingSnapshot();
+                const ratingsChanged = mergeProductRatings(result.ratings);
+                if (ratingsChanged) saveRatingSnapshot();
+                const needsInitialRender = !ratingsReady;
                 ratingsReady = true;
-                refreshRatingWidgets();
+                lastRatingLoadError = '';
+                if (ratingsChanged || needsInitialRender) refreshRatingWidgets();
             } catch (error) {
-                console.error('Unable to load product ratings.', error);
-                readRatingSnapshot();
+                if (productRatings.size === 0) readRatingSnapshot();
+                const needsInitialRender = !ratingsReady;
                 ratingsReady = true;
-                refreshRatingWidgets();
+                if (needsInitialRender) refreshRatingWidgets();
+                if (lastRatingLoadError !== error.message) {
+                    console.error('Unable to load product ratings.', error);
+                }
+                lastRatingLoadError = error.message;
                 if (showErrors) showRatingNotice(`Ratings are unavailable: ${error.message}`, true);
             } finally {
                 ratingsLoadInProgress = false;
@@ -2554,22 +2581,21 @@ window.setCatalogSortMode = setCatalogSortMode;
 window.refreshFloreaCatalog = () => {
     renderCatalogProducts(activeCatalogCategory, activeCatalogSearch);
     renderBestSellerCards();
+    renderFeaturedRatings();
     refreshCustomerStockIndicators();
     if (selectedProduct) updateProductDetailsDisplay();
 };
+readRatingSnapshot();
 renderBestSellerCards();
 renderFeaturedRatings();
 loadProductRatings();
 window.addEventListener('pageshow', () => loadProductRatings(false));
-if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-    window.addEventListener('storage', event => {
-        if (event.key === 'florea-product-ratings') loadProductRatings(false);
-    });
-} else {
-    document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') loadProductRatings(false);
-    });
-    window.setInterval(() => {
-        if (document.visibilityState === 'visible') loadProductRatings(false);
-    }, 10000);
-}
+window.addEventListener('storage', event => {
+    if (event.key === ratingSnapshotStorageKey) loadProductRatings(false);
+});
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') loadProductRatings(false);
+});
+window.setInterval(() => {
+    if (document.visibilityState === 'visible') loadProductRatings(false);
+}, 5000);
