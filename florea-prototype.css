@@ -10297,10 +10297,10 @@ body.customer-view #product-details .product-hero-image {
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border: 1px solid rgba(117, 64, 30, .10);
-    border-radius: 24px;
-    background: #F2E9D9 !important;
-    box-shadow: 0 10px 24px rgba(73, 48, 29, .10);
+    border: 1px solid #CBB99E;
+    border-radius: 20px;
+    background: #E5D4B8 !important;
+    box-shadow: 0 6px 16px rgba(73, 48, 29, .08);
 }
 
 body.customer-view #product-details .product-hero-image img {
@@ -10486,8 +10486,8 @@ body.customer-view #menu-home #customer-featured-grid .customer-catalog-card__im
     padding: 12px;
     border: 1px solid #CBB99E;
     border-radius: 20px;
-    background: #E8DCC8;
-    box-shadow: 0 7px 16px rgba(73, 48, 29, .08);
+    background: #E5D4B8;
+    box-shadow: 0 6px 16px rgba(73, 48, 29, .08);
 }
 
 body.customer-view #catalog .customer-catalog-card__image img,
