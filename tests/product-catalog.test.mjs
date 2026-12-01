@@ -10,6 +10,7 @@ import {
     adminSessionCookieName,
     createAdminSession
 } from '../netlify/functions/lib/admin-session.mjs';
+import { validateProductCatalog } from '../netlify/functions/lib/product-catalog.mjs';
 import { getApiHandler } from '../server/routes/api-routes.mjs';
 
 const secret = 'product-catalog-test-secret-with-at-least-thirty-two-characters';
@@ -53,6 +54,19 @@ function request(method, body, authenticated = false) {
         ...(body === undefined ? {} : { body: JSON.stringify(body) })
     });
 }
+
+test('product catalog accepts URL-encoded asset filenames and rejects raw spaces', () => {
+    const product = { n: 'Lavender Basque Cake', p: '₱ 195' };
+    const accepted = validateProductCatalog({
+        'Cakes & Pastries': [{ ...product, image: 'assets/Pasted%20Image%205.jpe' }]
+    });
+    const rejected = validateProductCatalog({
+        'Cakes & Pastries': [{ ...product, image: 'assets/Pasted Image 5.jpe' }]
+    });
+
+    assert.equal(accepted.error, undefined);
+    assert.equal(rejected.error, 'One or more product images are invalid.');
+});
 
 test('product catalog API shares edits and inventory using the existing inventory record', async () => {
     const store = new MemoryStore();

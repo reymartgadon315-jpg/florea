@@ -407,7 +407,7 @@
                 d: 'A rich, creamy cake with a delicate lavender-inspired finish.',
                 p: '₱ 195',
                 stock: 'In Stock',
-                image: 'assets/Pasted Image 5.jpe'
+                image: 'assets/Pasted%20Image%205.jpe'
             }, {
                 e: '🧁',
                 n: 'Rose Vanilla Cupcake',
