@@ -10235,3 +10235,234 @@ body.customer-view .customer-catalog-card__footer {
         font-size: 11px;
     }
 }
+
+/* Premium customer catalog and product details palette */
+body.customer-view #catalog,
+body.customer-view #menu-home,
+body.customer-view #product-details {
+    background: #D8C7AE;
+    color: #49301D;
+    font-family: 'Poppins', Arial, sans-serif;
+}
+
+body.customer-view #catalog .customer-catalog-card,
+body.customer-view #menu-home .customer-catalog-card {
+    border: 1px solid rgba(117, 64, 30, .10);
+    border-radius: 18px;
+    background: #F2E9D9;
+    box-shadow: 0 8px 20px rgba(73, 48, 29, .08);
+}
+
+body.customer-view #catalog .customer-catalog-card__name,
+body.customer-view #menu-home .customer-catalog-card__name {
+    color: #49301D;
+    font-family: 'Poppins', Arial, sans-serif;
+}
+
+body.customer-view #catalog .customer-catalog-card__description,
+body.customer-view #menu-home .customer-catalog-card__description {
+    color: #786758;
+    font-family: 'Poppins', Arial, sans-serif;
+}
+
+body.customer-view #catalog .customer-catalog-card__footer,
+body.customer-view #menu-home .customer-catalog-card__footer {
+    border-top: 1px solid rgba(117, 64, 30, .12);
+}
+
+body.customer-view #product-details {
+    background: #D8C7AE;
+}
+
+body.customer-view #product-details .mobile-nav {
+    border-bottom: 1px solid rgba(117, 64, 30, .10);
+    background: rgba(216, 199, 174, .96);
+}
+
+body.customer-view #product-details .mobile-nav > p,
+body.customer-view #product-details #product-name,
+body.customer-view #product-details #product-price,
+body.customer-view #product-details #product-drink-options > p,
+body.customer-view #product-details #product-temperature-group > p {
+    color: #49301D;
+    font-family: 'Poppins', Arial, sans-serif;
+}
+
+body.customer-view #product-details .product-hero-image {
+    box-sizing: border-box;
+    display: flex;
+    width: calc(100% - 32px) !important;
+    height: 300px !important;
+    margin: 16px auto;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid rgba(117, 64, 30, .10);
+    border-radius: 24px;
+    background: #F2E9D9 !important;
+    box-shadow: 0 10px 24px rgba(73, 48, 29, .10);
+}
+
+body.customer-view #product-details .product-hero-image img {
+    width: 100%;
+    height: 100%;
+    padding: 18px;
+    object-fit: contain;
+    object-position: center;
+}
+
+body.customer-view #product-details .product-details-content {
+    box-sizing: border-box;
+    width: 100%;
+    background: #D8C7AE;
+    color: #49301D;
+}
+
+body.customer-view #product-details #product-category {
+    border: 1px solid rgba(117, 64, 30, .18);
+    background: #F2E9D9;
+    color: #75401E;
+    font-family: 'Poppins', Arial, sans-serif;
+}
+
+body.customer-view #product-details #product-name {
+    max-width: 100%;
+    margin: 10px 0 6px;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+body.customer-view #product-details #product-rating {
+    margin-top: 6px;
+}
+
+body.customer-view #product-details #product-price {
+    margin: 12px 0 6px;
+    color: #75401E;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+body.customer-view #product-details #product-stock-status {
+    border: 1px solid rgba(83, 107, 71, .16);
+    background: #E4EDDC;
+    color: #536B47;
+    font-family: 'Poppins', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+body.customer-view #product-details #product-drink-options {
+    margin-top: 14px !important;
+}
+
+body.customer-view #product-details #product-size-options,
+body.customer-view #product-details #product-temperature-options {
+    gap: 8px !important;
+    margin-top: 8px !important;
+}
+
+body.customer-view #product-details #product-size-options .chip,
+body.customer-view #product-details #product-temperature-options .chip,
+body.customer-view #product-details #product-wrap-options .chip {
+    min-height: 48px;
+    padding: 10px 16px;
+    border: 1px solid rgba(117, 64, 30, .42);
+    border-radius: 999px;
+    background: #F2E9D9;
+    color: #49301D;
+    font-family: 'Poppins', Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: none;
+}
+
+body.customer-view #product-details #product-size-options .chip.active,
+body.customer-view #product-details #product-temperature-options .chip.active,
+body.customer-view #product-details #product-wrap-options .chip.active {
+    border-color: #75401E;
+    background: #75401E;
+    color: #FFFFFF;
+    box-shadow: 0 5px 12px rgba(117, 64, 30, .18);
+}
+
+body.customer-view #product-details .product-description {
+    margin-top: 14px;
+    color: #786758;
+    font-family: 'Poppins', Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+body.customer-view #product-details #add-to-selection-btn,
+body.customer-view #product-details #add-to-cart-btn {
+    width: 100%;
+    min-height: 54px;
+    border: 0;
+    border-radius: 16px;
+    background: #75401E;
+    color: #FFFFFF;
+    font-family: 'Poppins', Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    box-shadow: 0 8px 18px rgba(117, 64, 30, .20);
+    transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+body.customer-view #product-details #add-to-selection-btn:hover,
+body.customer-view #product-details #add-to-cart-btn:hover {
+    background: #603419;
+    box-shadow: 0 10px 22px rgba(117, 64, 30, .24);
+    transform: translateY(-1px);
+}
+
+body.customer-view #product-details #add-to-selection-btn:active,
+body.customer-view #product-details #add-to-cart-btn:active {
+    transform: translateY(1px) scale(.995);
+    box-shadow: 0 4px 10px rgba(117, 64, 30, .18);
+}
+
+@media (max-width: 767px) {
+    body.customer-view #product-details .product-details-content {
+        padding: 16px 20px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    body.customer-view #product-details .product-hero-image {
+        height: 300px !important;
+    }
+
+    body.customer-view #product-details #product-name {
+        font-size: 28px;
+    }
+
+    body.customer-view #product-details #product-size-options .chip,
+    body.customer-view #product-details #product-temperature-options .chip,
+    body.customer-view #product-details #product-wrap-options .chip {
+        flex: 1 1 125px;
+        justify-content: center;
+        text-align: center;
+    }
+}
+
+@media (min-width: 768px) {
+    body.customer-view #product-details .product-hero-image {
+        height: 420px !important;
+        max-width: 650px;
+        margin: 28px auto 0;
+    }
+
+    body.customer-view #product-details .product-details-content {
+        max-width: 540px;
+        margin: 0 auto;
+        padding: 28px 0 56px;
+    }
+
+    body.customer-view #catalog #catalog-grid,
+    body.customer-view #menu-home #customer-featured-grid {
+        gap: 18px;
+    }
+}
