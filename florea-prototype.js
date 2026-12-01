@@ -562,8 +562,16 @@
             return changed;
         }
 
-        function renderRating(productName) {
+        function renderRating(productName, compact = false) {
             const rating = productRatings.get(productName) || { average: 0, count: 0, myRating: 0 };
+            if (compact) {
+                if (!rating.count) {
+                    return `<div class="product-rating catalog-rating" data-product-name="${escapeCatalogText(productName)}"><div class="rating-main"><span class="rating-review-count">No reviews yet</span></div></div>`;
+                }
+                const average = rating.average.toFixed(1);
+                const reviewCount = `${rating.count} ${rating.count === 1 ? 'review' : 'reviews'}`;
+                return `<div class="product-rating catalog-rating" data-product-name="${escapeCatalogText(productName)}"><div class="rating-main"><span class="rating-star is-selected" aria-hidden="true">★</span><span class="rating-summary">${average}</span><span class="rating-review-count">(${reviewCount})</span></div></div>`;
+            }
             const selectedRating = rating.myRating;
             const stars = Array.from({ length: 5 }, (_, index) => {
                 const value = index + 1;
@@ -585,7 +593,7 @@
 
         function renderFeaturedRatings() {
             document.querySelectorAll('[data-featured-rating]').forEach(container => {
-                container.innerHTML = renderRating(container.dataset.featuredRating);
+                container.innerHTML = renderRating(container.dataset.featuredRating, true);
             });
             document.querySelectorAll('[data-catalog-price]').forEach(priceElement => {
                 const name = priceElement.dataset.catalogPrice;
@@ -599,7 +607,7 @@
             document.querySelectorAll('.product-rating[data-product-name]').forEach(widget => {
                 const name = widget.dataset.productName;
                 if (!productName || name === productName) {
-                    widget.outerHTML = renderRating(name);
+                    widget.outerHTML = renderRating(name, widget.classList.contains('catalog-rating'));
                 }
             });
             renderBestSellerCards();
@@ -719,7 +727,7 @@
       ${renderProductThumb(it, '100%', currentCategory)}
       <p class="customer-catalog-card__name">${escapeCatalogText(it.n)}${newTag}</p>
       ${it.d ? `<p class="customer-catalog-card__description">${escapeCatalogText(it.d)}</p>` : '<p class="customer-catalog-card__description"></p>'}
-      <div class="customer-catalog-card__rating">${renderRating(it.n)}</div>
+      <div class="customer-catalog-card__rating">${renderRating(it.n, true)}</div>
       <div class="customer-catalog-card__footer">
 <span class="customer-catalog-card__price">${escapeCatalogText(getCatalogStartingPrice(it, currentCategory))}</span>
 ${renderCustomerStockBadge(it)}
@@ -2492,7 +2500,7 @@ function renderCatalogProducts(category = null, searchQuery = activeCatalogSearc
                     ${renderCustomerStockBadge(product)}
                     ${renderCatalogQuickAddButton(product, productCategory)}
                 </div>
-                ${renderRating(product.n)}
+                ${renderRating(product.n, true)}
             </div>
         `;
     }).join('') : `<div class="customer-menu-search-empty" role="status">
