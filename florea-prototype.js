@@ -569,22 +569,29 @@
                 const value = index + 1;
                 return `<button type="button" class="rating-star${value <= selectedRating ? ' is-selected' : ''}" data-rating-product="${escapeCatalogText(productName)}" data-rating-value="${value}" aria-label="Rate ${escapeCatalogText(productName)} ${value} out of 5 stars" aria-pressed="${rating.myRating === value}" ${ratingsReady ? '' : 'disabled'}>★</button>`;
             }).join('');
-            const average = rating.count ? rating.average.toFixed(1) : '0.0';
+            const average = rating.count ? rating.average.toFixed(1) : '';
             const reviewCount = rating.count ?
-                `${rating.count} customer ${rating.count === 1 ? 'review' : 'reviews'}` :
-                'No customer reviews yet';
+                `${rating.count} ${rating.count === 1 ? 'review' : 'reviews'}` :
+                'No reviews yet';
             return `<div class="product-rating" data-product-name="${escapeCatalogText(productName)}">
                 <div class="rating-main">
                     <div class="rating-stars" role="group" aria-label="Rate ${escapeCatalogText(productName)}">${stars}</div>
-                    <span class="rating-summary" aria-label="Average rating ${average} out of 5"><strong>${average}</strong><span>/ 5</span></span>
+                    ${rating.count
+                        ? `<span class="rating-summary" aria-label="Average rating ${average} out of 5">★ ${average}</span><span class="rating-review-count">(${reviewCount})</span>`
+                        : `<span class="rating-review-count">No reviews yet</span>`}
                 </div>
-                <span class="rating-review-count">${reviewCount}</span>
             </div>`;
         }
 
         function renderFeaturedRatings() {
             document.querySelectorAll('[data-featured-rating]').forEach(container => {
                 container.innerHTML = renderRating(container.dataset.featuredRating);
+            });
+            document.querySelectorAll('[data-catalog-price]').forEach(priceElement => {
+                const name = priceElement.dataset.catalogPrice;
+                const category = priceElement.dataset.catalogCategory;
+                const product = (PRODUCTS[category] || []).find(item => item.n === name);
+                if (product) priceElement.textContent = getCatalogStartingPrice(product, category);
             });
         }
 
@@ -714,7 +721,7 @@
       ${it.d ? `<p class="customer-catalog-card__description">${escapeCatalogText(it.d)}</p>` : '<p class="customer-catalog-card__description"></p>'}
       <div class="customer-catalog-card__rating">${renderRating(it.n)}</div>
       <div class="customer-catalog-card__footer">
-<span class="customer-catalog-card__price">${escapeCatalogText(it.p)}</span>
+<span class="customer-catalog-card__price">${escapeCatalogText(getCatalogStartingPrice(it, currentCategory))}</span>
 ${renderCustomerStockBadge(it)}
 ${renderCatalogQuickAddButton(it, currentCategory)}
       </div>
@@ -2125,6 +2132,20 @@ function persistSelectedCustomerProduct() {
     });
 }
 
+function getCatalogStartingPrice(product, category) {
+    if (DRINK_CATEGORIES.includes(category)) {
+        const prices = getDrinkSizePrices(product, category);
+        const availablePrices = [prices.Medium, prices.Large, prices.Hot]
+            .filter(price => Number.isFinite(price));
+        if (availablePrices.length) {
+            return `From ${formatProductPrice(Math.min(...availablePrices))}`;
+        }
+    }
+    const fallbackMatch = String(product.p || '').match(/₱?\s*(\d+(?:\.\d+)?)/);
+    if (fallbackMatch) return `From ${formatProductPrice(Number(fallbackMatch[1]))}`;
+    return escapeCatalogText(product.p || '');
+}
+
 function getDrinkSizePrices(product, category) {
     const text = `${product.d || ''} ${product.p || ''}`;
     const usesLocalSizeNames = ['Refreshers', 'Frappe'].includes(category);
@@ -2467,7 +2488,7 @@ function renderCatalogProducts(category = null, searchQuery = activeCatalogSearc
                 <p class="customer-catalog-card__name">${escapeCatalogText(product.n)}</p>
                 <p class="customer-catalog-card__description">${escapeCatalogText(product.d || '')}</p>
                 <div class="customer-catalog-card__footer">
-                    <span class="customer-catalog-card__price">${escapeCatalogText(product.p)}</span>
+                    <span class="customer-catalog-card__price">${escapeCatalogText(getCatalogStartingPrice(product, productCategory))}</span>
                     ${renderCustomerStockBadge(product)}
                     ${renderCatalogQuickAddButton(product, productCategory)}
                 </div>
@@ -2564,7 +2585,7 @@ function renderBestSellerCards() {
             <p class="customer-catalog-card__description">${escapeCatalogText(product.d || '')}</p>
             <div class="customer-catalog-card__rating" data-featured-rating="${escapeCatalogText(product.n)}"></div>
             <div class="customer-catalog-card__footer">
-                <span class="customer-catalog-card__price">${escapeCatalogText(product.p || '')}</span>
+                <span class="customer-catalog-card__price">${escapeCatalogText(getCatalogStartingPrice(product, category))}</span>
                 ${renderCustomerStockBadge(product)}
                 ${renderCatalogQuickAddButton(product, category)}
             </div>
