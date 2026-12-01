@@ -2219,10 +2219,9 @@ function renderDrinkOptions(product, category) {
         `<button type="button" class="chip${selectedDrinkTemperature === temperature ? ' active' : ''}" data-drink-temperature="${temperature}" aria-pressed="${selectedDrinkTemperature === temperature}">${temperature}</button>`
     ).join('') : '';
 
-    if (supportsTemperature && selectedDrinkTemperature === 'Hot') selectedDrinkSize = 'Medium';
     const sizes = ['Medium', 'Large'].filter(size => prices[size] !== null);
     if (!sizes.includes(selectedDrinkSize)) selectedDrinkSize = sizes[0] || 'Medium';
-    sizeOptions.hidden = supportsTemperature && selectedDrinkTemperature === 'Hot';
+    sizeOptions.hidden = false;
     const sizeLabels = ['Refreshers', 'Frappe'].includes(category)
         ? { Medium: 'Media', Large: 'Grande' }
         : { Medium: 'Medium', Large: 'Large' };
@@ -2334,7 +2333,7 @@ function getProductCustomizations() {
         return {
             drinkCategory: selectedProduct.drinkCategory,
             ...(HOT_DRINK_CATEGORIES.includes(selectedProduct.drinkCategory) && selectedDrinkTemperature === 'Hot'
-                ? { drinkSize: 'Medium', drinkTemperature: 'Hot' }
+                ? { drinkSize: selectedDrinkSize, drinkTemperature: 'Hot' }
                 : { drinkSize: selectedDrinkSize, ...(HOT_DRINK_CATEGORIES.includes(selectedProduct.drinkCategory) ? { drinkTemperature: 'Iced' } : {}) })
         };
     }
