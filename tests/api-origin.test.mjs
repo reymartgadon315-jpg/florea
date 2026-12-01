@@ -43,3 +43,15 @@ test('other deployments keep using their own origin for API requests', async () 
     assert.equal(calls[0].options.credentials, 'same-origin');
     assert.equal(calls[0].options.cache, 'no-store');
 });
+
+test('local customer ratings use the shared Render API while other local APIs stay local', async () => {
+    const { sync, calls } = loadOrderSync('localhost', 'http://localhost:3001');
+
+    await sync.fetchRatingsApi('/api/ratings?visitorId=test');
+    await sync.request('/api/orders');
+
+    assert.equal(calls[0].url, 'https://florea-api.onrender.com/api/ratings?visitorId=test');
+    assert.equal(calls[0].options.credentials, 'include');
+    assert.equal(calls[1].url, 'http://localhost:3001/api/orders');
+    assert.equal(calls[1].options.credentials, 'same-origin');
+});

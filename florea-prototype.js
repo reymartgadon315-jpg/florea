@@ -601,29 +601,21 @@
             notice.timeoutId = setTimeout(() => { notice.hidden = true; }, 3500);
         }
 
-        function readLocalRatings() {
-            readRatingSnapshot();
-        }
-
         async function loadProductRatings(showErrors = true) {
             if (ratingsLoadInProgress) return;
             ratingsLoadInProgress = true;
             try {
-                if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-                    readLocalRatings();
-                } else {
-                    const response = await FloreaOrderSync.fetchApi(
-                        `/api/ratings?visitorId=${encodeURIComponent(getRatingVisitorId())}&cacheBust=${Date.now()}`,
-                        { cache: 'no-store' }
-                    );
-                    const result = await response.json();
-                    if (!response.ok) throw new Error(result.error || `Rating service returned ${response.status}.`);
-                    if (!result.ratings || typeof result.ratings !== 'object' || Array.isArray(result.ratings)) {
-                        throw new Error('The rating service returned invalid data.');
-                    }
-                    productRatings.clear();
-                    Object.entries(result.ratings).forEach(([name, value]) => productRatings.set(name, value));
+                const response = await FloreaOrderSync.fetchRatingsApi(
+                    `/api/ratings?visitorId=${encodeURIComponent(getRatingVisitorId())}&cacheBust=${Date.now()}`,
+                    { cache: 'no-store' }
+                );
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || `Rating service returned ${response.status}.`);
+                if (!result.ratings || typeof result.ratings !== 'object' || Array.isArray(result.ratings)) {
+                    throw new Error('The rating service returned invalid data.');
                 }
+                productRatings.clear();
+                Object.entries(result.ratings).forEach(([name, value]) => productRatings.set(name, value));
                 saveRatingSnapshot();
                 ratingsReady = true;
                 refreshRatingWidgets();
@@ -644,31 +636,20 @@
                 .filter(button => button.dataset.ratingProduct === productName);
             buttons.forEach(button => { button.disabled = true; });
             try {
-                let updatedRating;
-                if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-                    const previousRating = productRatings.get(productName) || { average: 0, count: 0, myRating: 0 };
-                    const previousTotal = previousRating.average * previousRating.count;
-                    const count = previousRating.count + (previousRating.myRating ? 0 : 1);
-                    const total = previousTotal - previousRating.myRating + value;
-                    updatedRating = { average: total / count, count, myRating: value };
-                    productRatings.set(productName, updatedRating);
-                    saveRatingSnapshot();
-                } else {
-                    const response = await FloreaOrderSync.fetchApi(`/api/ratings?cacheBust=${Date.now()}`, {
-                        method: 'POST',
-                        headers: { 'content-type': 'application/json' },
-                        body: JSON.stringify({ productName, rating: value, visitorId: getRatingVisitorId() })
-                    });
-                    const result = await response.json();
-                    if (!response.ok) throw new Error(result.error || `Rating service returned ${response.status}.`);
-                    updatedRating = result.rating;
-                    if (!updatedRating || !Number.isFinite(updatedRating.average) ||
-                        !Number.isInteger(updatedRating.count) || updatedRating.myRating !== value) {
-                        throw new Error('The rating service returned invalid data.');
-                    }
-                    productRatings.set(productName, updatedRating);
-                    saveRatingSnapshot();
+                const response = await FloreaOrderSync.fetchRatingsApi(`/api/ratings?cacheBust=${Date.now()}`, {
+                    method: 'POST',
+                    headers: { 'content-type': 'application/json' },
+                    body: JSON.stringify({ productName, rating: value, visitorId: getRatingVisitorId() })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || `Rating service returned ${response.status}.`);
+                const updatedRating = result.rating;
+                if (!updatedRating || !Number.isFinite(updatedRating.average) ||
+                    !Number.isInteger(updatedRating.count) || updatedRating.myRating !== value) {
+                    throw new Error('The rating service returned invalid data.');
                 }
+                productRatings.set(productName, updatedRating);
+                saveRatingSnapshot();
                 refreshRatingWidgets(productName);
                 await loadProductRatings(false);
                 showRatingNotice(`Thanks for rating ${productName}!`);
@@ -1031,6 +1012,7 @@ function startCustomerJourney() {
   loadCustomerFavorites(true);
   updateCustomerGreeting(name);
   go('menu-home');
+  loadProductRatings(false);
 }
 
 function updateCustomerGreeting(name) {

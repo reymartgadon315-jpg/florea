@@ -131,7 +131,12 @@ async function handleRequest(incoming, response) {
     }
 
     if (url.pathname.startsWith('/api/')) {
-        const cors = getApiCorsHeaders(incoming.headers.origin, process.env.FRONTEND_ORIGIN);
+        const isRatingsRoute = url.pathname === '/api/ratings';
+        const cors = getApiCorsHeaders(
+            incoming.headers.origin,
+            process.env.FRONTEND_ORIGIN,
+            isRatingsRoute
+        );
         if (incoming.method === 'OPTIONS') {
             response.writeHead(cors.allowed ? 204 : 403, {
                 ...cors.headers,
@@ -195,7 +200,11 @@ const server = createServer((request, response) => {
         }
         const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
         const headers = url.pathname.startsWith('/api/')
-            ? getApiCorsHeaders(request.headers.origin, process.env.FRONTEND_ORIGIN).headers
+            ? getApiCorsHeaders(
+                request.headers.origin,
+                process.env.FRONTEND_ORIGIN,
+                url.pathname === '/api/ratings'
+            ).headers
             : {};
         jsonResponse(response, error.statusCode || 500, {
             error: error.statusCode === 413

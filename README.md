@@ -3,7 +3,7 @@
 ## Run locally
 
 Run `npm install` and `npm run dev`, then open `http://localhost:3000/florea-prototype.html`.
-Local orders, inventory and product ratings use browser storage and are only shared between tabs in the same browser.
+Local orders and inventory use browser storage and are only shared between tabs in the same browser. Ratings use the shared Render API, including when previewing from localhost.
 
 ## Deploy a free Render demo
 

@@ -140,8 +140,8 @@ window.FloreaOrderSync = {
             : window.location.origin;
     },
 
-    apiUrl(path) {
-        return new URL(path, `${this.apiOrigin()}/`).href;
+    apiUrl(path, apiOrigin = this.apiOrigin()) {
+        return new URL(path, `${apiOrigin}/`).href;
     },
 
     resolveImageUrl(path) {
@@ -150,8 +150,7 @@ window.FloreaOrderSync = {
             : path;
     },
 
-    fetchApi(path, options = {}) {
-        const apiOrigin = this.apiOrigin();
+    fetchApi(path, options = {}, apiOrigin = this.apiOrigin()) {
         let authorization = '';
         try {
             authorization = sessionStorage.getItem('florea-cashier-session-token') || '';
@@ -160,7 +159,7 @@ window.FloreaOrderSync = {
         const timeout = controller && typeof window?.setTimeout === 'function'
             ? window.setTimeout(() => controller.abort(), 20000)
             : null;
-        return fetch(this.apiUrl(path), {
+        return fetch(this.apiUrl(path, apiOrigin), {
             ...options,
             cache: options.cache || 'no-store',
             credentials: apiOrigin === window.location.origin ? 'same-origin' : 'include',
@@ -174,6 +173,11 @@ window.FloreaOrderSync = {
                 window.clearTimeout(timeout);
             }
         });
+    },
+
+    fetchRatingsApi(path, options = {}) {
+        const apiOrigin = this.isLocal() ? 'https://florea-api.onrender.com' : this.apiOrigin();
+        return this.fetchApi(path, options, apiOrigin);
     },
 
     async request(path, options = {}) {
