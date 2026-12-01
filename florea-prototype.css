@@ -1994,18 +1994,33 @@
 
         .install-app-button {
             display: none;
+            width: max-content;
+            max-width: 100%;
             align-items: center;
             justify-content: center;
-            min-height: 42px;
-            margin: 18px auto 0;
-            padding: 0 18px;
-            border: 1px solid rgba(243, 239, 227, .72);
+            gap: 8px;
+            min-height: 40px;
+            margin: 10px auto 0;
+            padding: 0 14px;
+            border: 1px solid #D8C7AE;
             border-radius: 999px;
-            background: #FBF7F1;
-            color: var(--forest);
-            font-size: 13px;
+            background: #F2E9D9;
+            color: #49301D;
+            font-family: 'Poppins', Arial, sans-serif;
+            font-size: 12px;
             font-weight: 700;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+            box-shadow: 0 3px 10px rgba(73, 48, 29, .10);
+        }
+
+        .install-app-button__icon {
+            width: 18px;
+            height: 18px;
+            flex: 0 0 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
         .install-app-button[hidden] {
