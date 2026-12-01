@@ -82,9 +82,22 @@
 
         const payment = order.paymentStatus !== 'paid' && status !== 'cancelled'
             ? `<div class="cashier-order-card__payment">
-                <select aria-label="Payment method for ${escapedId}" data-payment-method>
-                    <option value="Cash">Cash</option><option value="GCash">GCash</option><option value="Card">Card</option><option value="Other">Other</option>
-                </select>
+                <div class="cashier-order-card__payment-options" role="radiogroup" aria-label="Payment method for order ${escapedId}">
+                    <label class="cashier-payment-option">
+                        <input type="radio" name="payment-method-${escapedId}" value="Cash" data-payment-method checked>
+                        <span class="cashier-payment-option__visual">
+                            <img src="/assets/cash-payment.svg" alt="" aria-hidden="true">
+                            <span>Cash</span>
+                        </span>
+                    </label>
+                    <label class="cashier-payment-option">
+                        <input type="radio" name="payment-method-${escapedId}" value="GCash" data-payment-method>
+                        <span class="cashier-payment-option__visual">
+                            <img class="cashier-payment-option__gcash-logo" src="/assets/gcash-logo.png" alt="" aria-hidden="true">
+                            <span>GCash</span>
+                        </span>
+                    </label>
+                </div>
                 <button type="button" class="cashier-action-button" data-order-action="verifyPayment" data-order-id="${escapedId}">Verify Payment</button>
             </div>`
             : '';
@@ -595,7 +608,7 @@
     async function verifyPayment(orderId, paymentMethod) {
         const order = orders.find(item => String(item.id) === String(orderId));
         if (!order) throw new Error('This order is no longer available. Refresh and try again.');
-        if (!['Cash', 'GCash', 'Card', 'Other'].includes(paymentMethod)) {
+        if (!['Cash', 'GCash'].includes(paymentMethod)) {
             throw new Error('Choose a valid payment method.');
         }
         if (order.paymentStatus === 'paid') {
@@ -648,7 +661,9 @@
             let result;
             if (action === 'verifyPayment') {
                 const container = button.closest('.cashier-order-card') || button.closest('#modal-actions');
-                result = await verifyPayment(orderId, container.querySelector('[data-payment-method]').value);
+                const selectedPaymentMethod = container.querySelector('[data-payment-method]:checked');
+                if (!selectedPaymentMethod) throw new Error('Choose a payment method before verifying.');
+                result = await verifyPayment(orderId, selectedPaymentMethod.value);
             } else {
                 result = await saveOrderStatus(orderId, action);
             }

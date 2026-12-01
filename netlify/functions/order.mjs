@@ -261,7 +261,7 @@ export default async function handler(request, context) {
     }
 
     if (payload.action === 'verifyPayment') {
-        const paymentMethods = ['Cash', 'GCash', 'Card', 'Other'];
+        const paymentMethods = ['Cash', 'GCash'];
         if (!paymentMethods.includes(payload.paymentMethod)) {
             return jsonResponse(400, { error: 'Choose a valid payment method.' });
         }
