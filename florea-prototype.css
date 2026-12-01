@@ -9757,3 +9757,38 @@ body.admin-view #admin-login > div:first-child,
         grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 }
+
+#product-management .product-editor-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-width: 0;
+}
+
+#product-management .product-editor-fields > .input-wrap,
+#product-management .input-wrap,
+#product-management .product-image-upload {
+    min-width: 0;
+}
+
+#product-management .input-wrap .input,
+#product-management .product-image-upload > .input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+#product-management .product-image-upload {
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+#product-management .product-image-upload__hint,
+#product-management .product-image-upload__status {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+    body.admin-view #product-management .admin-content > .grid:first-child .product-editor-fields {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}
