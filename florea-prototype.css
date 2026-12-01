@@ -13,6 +13,7 @@
             --sage-deep: #536B47;
             --gold: #C6A15B;
             --rating-accent: #536B47;
+            --rating-star-yellow: #F4B400;
             --rating-highlight: #EDF2E8;
             --rating-outline: #C9D6C2;
             --forest: #16240F;
@@ -1125,11 +1126,11 @@
         }
 
         .customer-catalog-card .rating-star {
-            font-size: 20px;
+            font-size: 15px;
         }
 
         .customer-catalog-card .rating-summary {
-            font-size: 13px;
+            font-size: 11px;
         }
 
         .customer-catalog-card__price {
@@ -2360,9 +2361,17 @@
 
         .product-rating {
             display: flex;
-            align-items: center;
-            gap: 6px;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
             margin-top: 6px;
+        }
+
+        .rating-main {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
         }
 
         .rating-stars {
@@ -2375,15 +2384,23 @@
             padding: 0 1px;
             border: 0;
             background: transparent;
-            color: #B9B0A3;
+            color: #D3C4A2;
             font: inherit;
-            font-size: 17px;
+            font-size: 15px;
             line-height: 1.2;
             cursor: pointer;
+            transition: color 180ms ease, transform 180ms ease, filter 180ms ease;
         }
 
         .rating-star.is-selected {
-            color: var(--rating-accent);
+            color: var(--rating-star-yellow);
+        }
+
+        .rating-star:hover,
+        .rating-star:focus-visible {
+            color: #E0AD20;
+            transform: translateY(-1px) scale(1.08);
+            filter: drop-shadow(0 2px 3px rgba(166, 123, 37, 0.18));
         }
 
         .rating-star:disabled {
@@ -2399,15 +2416,33 @@
         .rating-summary {
             display: inline-flex;
             align-items: center;
-            padding: 2px 7px;
-            border: 1px solid var(--rating-outline);
+            gap: 2px;
+            padding: 3px 7px;
+            border: 1px solid #C3CEB7;
             border-radius: 999px;
-            background: var(--rating-highlight);
-            color: var(--rating-accent);
-            font-size: 10px;
+            background: #E5EBDD;
+            color: #536B47;
+            font-size: 11px;
+            line-height: 1;
             white-space: nowrap;
         }
 
+        .rating-summary strong {
+            font-weight: 800;
+            color: #455B3B;
+        }
+
+        .rating-summary span {
+            font-size: 9px;
+            color: #6F7F64;
+        }
+
+        .rating-review-count {
+            display: block;
+            color: var(--ink-soft);
+            font-size: 10px;
+            line-height: 1.2;
+        }
         .rating-notice {
             position: fixed;
             z-index: 4000;
@@ -5153,7 +5188,7 @@ body.admin-view #admin-login > div:first-child,
     }
 
     body.customer-view .customer-catalog-card .rating-star {
-        font-size: 16px;
+        font-size: 14px;
     }
 
     body.customer-view .customer-catalog-card__price {
@@ -6122,9 +6157,9 @@ body.admin-view #admin-login > div:first-child,
 
     body.customer-view .customer-catalog-card__rating .product-rating {
         display: flex;
+        flex-direction: column;
+        align-items: flex-start;
         max-width: 100%;
-        flex-wrap: wrap;
-        align-items: center;
         gap: 4px;
         margin-top: 4px;
     }
@@ -6136,10 +6171,10 @@ body.admin-view #admin-login > div:first-child,
         min-height: 18px;
         align-items: center;
         padding: 2px 6px;
-        border: 1px solid var(--rating-outline);
+        border: 1px solid #C3CEB7;
         border-radius: 999px;
-        background: var(--rating-highlight);
-        color: var(--rating-accent);
+        background: #E5EBDD;
+        color: #536B47;
         font-size: 10px;
         line-height: 1.2;
         white-space: normal;
@@ -6309,20 +6344,20 @@ body.customer-view #catalog .customer-catalog-card > .product-rating {
 }
 
 body.customer-view #catalog .customer-catalog-card > .product-rating .rating-star:not(.is-selected) {
-    color: #9B8A76;
+    color: #D3C4A2;
 }
 
 body.customer-view #catalog .customer-catalog-card > .product-rating .rating-star.is-selected {
-    color: var(--rating-accent);
+    color: var(--rating-star-yellow);
 }
 
 body.customer-view #catalog .customer-catalog-card > .product-rating .rating-summary {
     box-sizing: border-box;
     max-width: 100%;
     min-width: 0;
-    border-color: var(--rating-outline);
-    background: var(--rating-highlight);
-    color: var(--rating-accent);
+    border-color: #C3CEB7;
+    background: #E5EBDD;
+    color: #536B47;
     white-space: normal;
     overflow-wrap: anywhere;
 }
@@ -6576,17 +6611,17 @@ body.customer-view #menu-home .customer-catalog-card__rating {
 }
 
 body.customer-view #menu-home .customer-catalog-card__rating .rating-star:not(.is-selected) {
-    color: #9B8A76;
+    color: #D3C4A2;
 }
 
 body.customer-view #menu-home .customer-catalog-card__rating .rating-star.is-selected {
-    color: var(--rating-accent);
+    color: var(--rating-star-yellow);
 }
 
 body.customer-view #menu-home .customer-catalog-card__rating .rating-summary {
-    border-color: var(--rating-outline);
-    background: var(--rating-highlight);
-    color: var(--rating-accent);
+    border-color: #C3CEB7;
+    background: #E5EBDD;
+    color: #536B47;
 }
 
 body.customer-view #menu-home .customer-catalog-card__footer {
@@ -6707,17 +6742,17 @@ body.customer-view #product-details #product-wrap-options .chip.active {
 }
 
 body.customer-view #product-details #product-rating .rating-star:not(.is-selected) {
-    color: #9B8A76;
+    color: #D3C4A2;
 }
 
 body.customer-view #product-details #product-rating .rating-star.is-selected {
-    color: var(--rating-accent);
+    color: var(--rating-star-yellow);
 }
 
 body.customer-view #product-details #product-rating .rating-summary {
-    border-color: var(--rating-outline);
-    background: var(--rating-highlight);
-    color: var(--rating-accent);
+    border-color: #C3CEB7;
+    background: #E5EBDD;
+    color: #536B47;
 }
 
 body.customer-view #product-details .product-description {

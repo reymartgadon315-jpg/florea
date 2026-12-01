@@ -569,10 +569,17 @@
                 const value = index + 1;
                 return `<button type="button" class="rating-star${value <= selectedRating ? ' is-selected' : ''}" data-rating-product="${escapeCatalogText(productName)}" data-rating-value="${value}" aria-label="Rate ${escapeCatalogText(productName)} ${value} out of 5 stars" aria-pressed="${rating.myRating === value}" ${ratingsReady ? '' : 'disabled'}>★</button>`;
             }).join('');
-            const summary = rating.count ?
-                `${rating.average.toFixed(1)} (${rating.count} ${rating.count === 1 ? 'rating' : 'ratings'})` :
-                'No ratings yet';
-            return `<div class="product-rating" data-product-name="${escapeCatalogText(productName)}"><div class="rating-stars" role="group" aria-label="Rate ${escapeCatalogText(productName)}">${stars}</div><span class="rating-summary">${summary}</span></div>`;
+            const average = rating.count ? rating.average.toFixed(1) : '0.0';
+            const reviewCount = rating.count ?
+                `${rating.count} customer ${rating.count === 1 ? 'review' : 'reviews'}` :
+                'No customer reviews yet';
+            return `<div class="product-rating" data-product-name="${escapeCatalogText(productName)}">
+                <div class="rating-main">
+                    <div class="rating-stars" role="group" aria-label="Rate ${escapeCatalogText(productName)}">${stars}</div>
+                    <span class="rating-summary" aria-label="Average rating ${average} out of 5"><strong>${average}</strong><span>/ 5</span></span>
+                </div>
+                <span class="rating-review-count">${reviewCount}</span>
+            </div>`;
         }
 
         function renderFeaturedRatings() {
