@@ -10805,22 +10805,22 @@ body.customer-view #catalog .customer-quick-add,
 body.customer-view #menu-home .customer-quick-add,
 body.customer-view #catalog .customer-catalog-card__footer > .customer-quick-add,
 body.customer-view #menu-home .customer-catalog-card__footer > .customer-quick-add {
-    border: 1px solid #A77A32;
-    background: #C6A15B;
-    color: #49301D;
+    border: 1px solid #75401E;
+    background: #75401E;
+    color: #F2E9D9;
     box-shadow: 0 5px 12px rgba(117, 64, 30, .18);
     transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
 
 body.customer-view #catalog .customer-quick-add svg,
 body.customer-view #menu-home .customer-quick-add svg {
-    stroke: #49301D;
+    stroke: #F2E9D9;
     fill: none;
 }
 
 body.customer-view #catalog .customer-quick-add:hover,
 body.customer-view #menu-home .customer-quick-add:hover {
-    background: #D4AF63;
+    background: #603419;
     box-shadow: 0 7px 14px rgba(117, 64, 30, .22);
     transform: translateY(-1px);
 }
