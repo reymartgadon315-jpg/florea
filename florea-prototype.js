@@ -417,7 +417,7 @@
             }, ],
         };
         const CATALOG_ORDER = ['Coffee', 'Flavored Coffee', 'Premium Latte', 'Matcha', 'Refreshers', 'Frappe', 'Rice Meals', 'Finger Foods', 'Pasta', 'Cakes & Pastries'];
-        const HIDDEN_CATALOG_CATEGORIES = new Set(['Flowers', 'Bouquets']);
+        const HIDDEN_CATALOG_CATEGORIES = new Set(['Flowers', 'Bouquets', 'Cakes & Pastries']);
         let CUSTOMER_CATALOG_ORDER = CATALOG_ORDER.filter(category => !HIDDEN_CATALOG_CATEGORIES.has(category));
         const DRINK_CATEGORIES = ['Coffee', 'Flavored Coffee', 'Premium Latte', 'Matcha', 'Refreshers', 'Frappe'];
         const HOT_DRINK_CATEGORIES = ['Coffee', 'Flavored Coffee', 'Premium Latte', 'Matcha'];
