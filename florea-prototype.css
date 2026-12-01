@@ -10756,3 +10756,53 @@ body.customer-view #catalog .customer-catalog-card,
 body.customer-view #menu-home .customer-catalog-card {
     overflow: hidden;
 }
+
+/* Final catalog alignment: gold cart button and rating above the bottom section */
+body.customer-view #catalog .customer-catalog-card__rating,
+body.customer-view #menu-home .customer-catalog-card__rating,
+body.customer-view #menu-home #customer-best-seller-grid .customer-catalog-card__rating,
+body.customer-view #menu-home #customer-featured-grid .customer-catalog-card__rating {
+    order: 4;
+    margin: 4px 0 2px !important;
+}
+
+body.customer-view #catalog .customer-catalog-card__footer,
+body.customer-view #menu-home .customer-catalog-card__footer,
+body.customer-view #menu-home #customer-best-seller-grid .customer-catalog-card__footer,
+body.customer-view #menu-home #customer-featured-grid .customer-catalog-card__footer {
+    order: 5;
+}
+
+body.customer-view #catalog .customer-catalog-card > .customer-catalog-card__footer,
+body.customer-view #menu-home .customer-catalog-card > .customer-catalog-card__footer {
+    margin-top: 0;
+}
+
+body.customer-view #catalog .customer-quick-add,
+body.customer-view #menu-home .customer-quick-add,
+body.customer-view #catalog .customer-catalog-card__footer > .customer-quick-add,
+body.customer-view #menu-home .customer-catalog-card__footer > .customer-quick-add {
+    border: 1px solid #A77A32;
+    background: #C6A15B;
+    color: #49301D;
+    box-shadow: 0 5px 12px rgba(117, 64, 30, .18);
+    transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+body.customer-view #catalog .customer-quick-add svg,
+body.customer-view #menu-home .customer-quick-add svg {
+    stroke: #49301D;
+    fill: none;
+}
+
+body.customer-view #catalog .customer-quick-add:hover,
+body.customer-view #menu-home .customer-quick-add:hover {
+    background: #D4AF63;
+    box-shadow: 0 7px 14px rgba(117, 64, 30, .22);
+    transform: translateY(-1px);
+}
+
+body.customer-view #catalog .customer-quick-add:active,
+body.customer-view #menu-home .customer-quick-add:active {
+    transform: translateY(1px);
+}
