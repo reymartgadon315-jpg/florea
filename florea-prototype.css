@@ -7309,6 +7309,20 @@ body.customer-view #qr-landing .customer-featured-card__price {
     color: #6B3E1E;
 }
 
+/* Featured cards use the same one-line dynamic price range as catalog cards */
+body.customer-view #qr-landing .customer-featured-card__price {
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    font-family: 'Poppins', Arial, sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.25;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 body.customer-view #qr-landing .customer-landing-footer {
     border-top-color: #BFB09D;
     color: #6B5A49;

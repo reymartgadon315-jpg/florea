@@ -451,7 +451,7 @@
             <div class="customer-featured-card__image">${imageMarkup}</div>
             <p class="customer-featured-card__name">${escapeCatalogText(product.n)}</p>
             <p class="customer-featured-card__category">${escapeCatalogText(category)}</p>
-            <p class="customer-featured-card__price">${escapeCatalogText(product.p || '')}</p>
+            <p class="customer-featured-card__price">${escapeCatalogText(getCatalogPriceRange(product, category))}</p>
             ${renderCustomerStockBadge(product)}
         </article>`;
             }).join('');
