@@ -2578,6 +2578,7 @@ window.refreshFloreaCatalog = () => {
 renderBestSellerCards();
 renderFeaturedRatings();
 loadProductRatings();
+window.addEventListener('pageshow', () => loadProductRatings(false));
 if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
     window.addEventListener('storage', event => {
         if (event.key === 'florea-product-ratings') loadProductRatings(false);
