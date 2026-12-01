@@ -6755,6 +6755,67 @@ body.customer-view #product-details #product-rating .rating-summary {
     color: #536B47;
 }
 
+/* Keep product-detail stars clearly visible on the cream/brown layout */
+body.customer-view #product-details #product-rating,
+body.customer-view #product-details #product-rating .product-rating {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+body.customer-view #product-details #product-rating .rating-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+body.customer-view #product-details #product-rating .rating-stars {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 2px;
+}
+
+body.customer-view #product-details #product-rating .rating-star {
+    display: inline-flex;
+    width: 22px;
+    min-width: 22px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 20px;
+    line-height: 24px;
+    text-shadow: 0 1px 1px rgba(74, 42, 20, .12);
+}
+
+body.customer-view #product-details #product-rating .rating-star:not(.is-selected) {
+    color: #A98B55;
+}
+
+body.customer-view #product-details #product-rating .rating-star.is-selected,
+body.customer-view #product-details #product-rating .rating-star:hover,
+body.customer-view #product-details #product-rating .rating-star:focus-visible {
+    color: #F2B21A;
+}
+
+body.customer-view #product-details #product-rating .rating-summary {
+    min-height: 28px;
+    flex: 0 0 auto;
+    justify-content: center;
+    padding: 5px 8px;
+    font-size: 12px;
+}
+
+body.customer-view #product-details #product-rating .rating-review-count {
+    display: block;
+    margin-top: 3px;
+    color: #786758;
+    font-size: 12px;
+    line-height: 1.3;
+}
+
 body.customer-view #product-details .product-description {
     color: #715946;
 }
