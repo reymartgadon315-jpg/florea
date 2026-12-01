@@ -338,6 +338,34 @@ window.FloreaCatalogReady = new Promise(resolve => {
             );
         }
 
+        function updateEditorProductOptions(category, selectedName = '') {
+            const select = document.querySelector('#product-management [data-product-selector]');
+            if (!select) return;
+            const items = products[category] || [];
+            select.innerHTML = `<option value="">${items.length ? 'Choose a product to edit' : 'No products in this category'}</option>` +
+                items.map(product => `<option value="${escapeHtml(product.n)}">${escapeHtml(product.n)}</option>`).join('');
+            select.value = items.some(product => product.n === selectedName) ? selectedName : '';
+            select.disabled = items.length === 0;
+        }
+
+        function setEditorActionsEnabled(enabled) {
+            document.querySelectorAll('#product-management [data-ui-action="save-product"], #product-management [data-ui-action="duplicate-product"], #product-management [data-ui-action="delete-product"]')
+                .forEach(button => { button.disabled = !enabled; });
+        }
+
+        function clearProductEditor() {
+            editingProduct = null;
+            editingCategory = '';
+            const editor = document.querySelector('#product-management');
+            if (!editor) return;
+            const browseCategory = editor.querySelector('[data-product-browser-category]')?.value || '';
+            editor.querySelectorAll('[data-product-field]').forEach(input => {
+                input.value = input.dataset.productField === 'category' ? browseCategory : '';
+            });
+            productEditorImagePicker?.setImage('');
+            setEditorActionsEnabled(false);
+        }
+
         function renderProductCatalog() {
             const rows = document.getElementById('product-catalog-rows');
             if (!rows) return;
@@ -358,6 +386,18 @@ window.FloreaCatalogReady = new Promise(resolve => {
                 categorySelect.innerHTML = categories.map(category =>
                     `<option value="${escapeHtml(category)}"${category === selectedCategory ? ' selected' : ''}>${escapeHtml(category)}</option>`
                 ).join('');
+            }
+            const browserCategorySelect = document.querySelector('#product-management [data-product-browser-category]');
+            if (browserCategorySelect) {
+                const selectedCategory = browserCategorySelect.value || editingCategory || categories[0] || '';
+                browserCategorySelect.innerHTML = categories.map(category =>
+                    `<option value="${escapeHtml(category)}"${category === selectedCategory ? ' selected' : ''}>${escapeHtml(category)}</option>`
+                ).join('');
+                browserCategorySelect.value = categories.includes(selectedCategory) ? selectedCategory : '';
+                updateEditorProductOptions(
+                    browserCategorySelect.value,
+                    editingProduct && editingCategory === browserCategorySelect.value ? editingProduct.n : ''
+                );
             }
             rows.innerHTML = catalogProducts.map(({ product, category }) => {
                 const inventory = productInventory(category, product.n);
@@ -1230,6 +1270,9 @@ window.FloreaCatalogReady = new Promise(resolve => {
         editingCategory = category;
         const editor = document.querySelector('#product-management');
         if (!editor) return;
+        const browserCategorySelect = editor.querySelector('[data-product-browser-category]');
+        if (browserCategorySelect) browserCategorySelect.value = category;
+        updateEditorProductOptions(category, product.n);
         const values = {
             name: product.n,
             category,
@@ -1245,6 +1288,7 @@ window.FloreaCatalogReady = new Promise(resolve => {
             input.value = values[key] ?? '';
         });
         productEditorImagePicker?.setImage(product.image);
+        setEditorActionsEnabled(true);
         renderProductCatalog();
     }
 
@@ -1782,6 +1826,7 @@ window.FloreaCatalogReady = new Promise(resolve => {
             editingCategory = '';
             document.querySelectorAll('#product-management [data-product-field]').forEach(input => { input.value = ''; });
             productEditorImagePicker?.setImage('');
+            setEditorActionsEnabled(false);
         }
         renderCustomCategories();
         window.refreshFloreaCatalog();
@@ -1970,6 +2015,18 @@ window.FloreaCatalogReady = new Promise(resolve => {
     });
 
     document.addEventListener('change', event => {
+        if (event.target.matches('#product-management [data-product-browser-category]')) {
+            updateEditorProductOptions(event.target.value);
+            clearProductEditor();
+            return;
+        }
+        if (event.target.matches('#product-management [data-product-selector]')) {
+            const category = document.querySelector('#product-management [data-product-browser-category]')?.value || '';
+            const product = (products[category] || []).find(item => item.n === event.target.value);
+            if (product) setEditorProduct(product, category);
+            else clearProductEditor();
+            return;
+        }
         if (event.target.id === 'admin-sales-period') window.FloreaAdmin?.renderViews();
     });
 
@@ -2013,6 +2070,7 @@ window.FloreaCatalogReady = new Promise(resolve => {
             if (!document.body.classList.contains('admin-view')) refreshSharedCatalog();
         }
     }, 10000);
+    setEditorActionsEnabled(false);
     const firstProduct = Object.entries(products).find(([, items]) => items.length);
     if (firstProduct) setEditorProduct(firstProduct[1][0], firstProduct[0]);
 })().catch(error => {
