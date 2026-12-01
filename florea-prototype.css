@@ -11055,3 +11055,31 @@ body.customer-view #menu-home .customer-category-rail {
         scroll-margin-top: 74px;
     }
 }
+
+/* Dynamic catalog price range */
+body.customer-view #catalog .customer-catalog-card__price,
+body.customer-view #menu-home .customer-catalog-card__price,
+body.customer-view #menu-home #customer-best-seller-grid .customer-catalog-card__price,
+body.customer-view #menu-home #customer-featured-grid .customer-catalog-card__price {
+    display: block;
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    color: #49301D;
+    font-family: 'Poppins', Arial, sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    body.customer-view #catalog .customer-catalog-card__price,
+    body.customer-view #menu-home .customer-catalog-card__price,
+    body.customer-view #menu-home #customer-best-seller-grid .customer-catalog-card__price,
+    body.customer-view #menu-home #customer-featured-grid .customer-catalog-card__price {
+        font-size: 18px;
+    }
+}

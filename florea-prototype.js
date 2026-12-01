@@ -599,7 +599,7 @@
                 const name = priceElement.dataset.catalogPrice;
                 const category = priceElement.dataset.catalogCategory;
                 const product = (PRODUCTS[category] || []).find(item => item.n === name);
-                if (product) priceElement.textContent = getCatalogStartingPrice(product, category);
+                if (product) priceElement.textContent = getCatalogPriceRange(product, category);
             });
         }
 
@@ -729,7 +729,7 @@
       ${it.d ? `<p class="customer-catalog-card__description">${escapeCatalogText(it.d)}</p>` : '<p class="customer-catalog-card__description"></p>'}
       <div class="customer-catalog-card__rating">${renderRating(it.n, true)}</div>
       <div class="customer-catalog-card__footer">
-<span class="customer-catalog-card__price">${escapeCatalogText(getCatalogStartingPrice(it, currentCategory))}</span>
+<span class="customer-catalog-card__price">${escapeCatalogText(getCatalogPriceRange(it, currentCategory))}</span>
 ${renderCustomerStockBadge(it)}
 ${renderCatalogQuickAddButton(it, currentCategory)}
       </div>
@@ -2140,17 +2140,22 @@ function persistSelectedCustomerProduct() {
     });
 }
 
-function getCatalogStartingPrice(product, category) {
+function getCatalogPriceRange(product, category) {
     if (DRINK_CATEGORIES.includes(category)) {
         const prices = getDrinkSizePrices(product, category);
         const availablePrices = [prices.Medium, prices.Large, prices.Hot]
             .filter(price => Number.isFinite(price));
         if (availablePrices.length) {
-            return `From ${formatProductPrice(Math.min(...availablePrices))}`;
+            const uniquePrices = [...new Set(availablePrices)];
+            const minimumPrice = Math.min(...uniquePrices);
+            const maximumPrice = Math.max(...uniquePrices);
+            return minimumPrice === maximumPrice
+                ? formatProductPrice(minimumPrice)
+                : `${formatProductPrice(minimumPrice)} – ${formatProductPrice(maximumPrice)}`;
         }
     }
     const fallbackMatch = String(product.p || '').match(/₱?\s*(\d+(?:\.\d+)?)/);
-    if (fallbackMatch) return `From ${formatProductPrice(Number(fallbackMatch[1]))}`;
+    if (fallbackMatch) return formatProductPrice(Number(fallbackMatch[1]));
     return escapeCatalogText(product.p || '');
 }
 
@@ -2496,7 +2501,7 @@ function renderCatalogProducts(category = null, searchQuery = activeCatalogSearc
                 <p class="customer-catalog-card__name">${escapeCatalogText(product.n)}</p>
                 <p class="customer-catalog-card__description">${escapeCatalogText(product.d || '')}</p>
                 <div class="customer-catalog-card__footer">
-                    <span class="customer-catalog-card__price">${escapeCatalogText(getCatalogStartingPrice(product, productCategory))}</span>
+                    <span class="customer-catalog-card__price">${escapeCatalogText(getCatalogPriceRange(product, productCategory))}</span>
                     ${renderCustomerStockBadge(product)}
                     ${renderCatalogQuickAddButton(product, productCategory)}
                 </div>
@@ -2593,7 +2598,7 @@ function renderBestSellerCards() {
             <p class="customer-catalog-card__description">${escapeCatalogText(product.d || '')}</p>
             <div class="customer-catalog-card__rating" data-featured-rating="${escapeCatalogText(product.n)}"></div>
             <div class="customer-catalog-card__footer">
-                <span class="customer-catalog-card__price">${escapeCatalogText(getCatalogStartingPrice(product, category))}</span>
+                <span class="customer-catalog-card__price">${escapeCatalogText(getCatalogPriceRange(product, category))}</span>
                 ${renderCustomerStockBadge(product)}
                 ${renderCatalogQuickAddButton(product, category)}
             </div>
