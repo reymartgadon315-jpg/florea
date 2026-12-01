@@ -1585,17 +1585,23 @@
                                 <div id="cashier-order-workboard" class="cashier-order-workboard">
                                     <section class="cashier-order-group">
                                         <div class="cashier-order-group-heading">
-                                            <h3>New Orders</h3><span id="cashier-new-group-count">0</span></div>
+                                            <div class="cashier-order-group-heading__title"><h3>New Orders</h3><span id="cashier-new-group-count">0</span></div>
+                                            <button type="button" class="cashier-action-button is-danger cashier-cancel-all-button" data-cancel-group="new" disabled>Cancel All</button>
+                                        </div>
                                         <div id="new-orders-list-dash" class="cashier-order-list"></div>
                                     </section>
                                     <section class="cashier-order-group">
                                         <div class="cashier-order-group-heading">
-                                            <h3>Active Orders</h3><span id="cashier-active-group-count">0</span></div>
+                                            <div class="cashier-order-group-heading__title"><h3>Active Orders</h3><span id="cashier-active-group-count">0</span></div>
+                                            <button type="button" class="cashier-action-button is-danger cashier-cancel-all-button" data-cancel-group="preparing" disabled>Cancel All</button>
+                                        </div>
                                         <div id="active-orders-list-dash" class="cashier-order-list"></div>
                                     </section>
                                     <section class="cashier-order-group">
                                         <div class="cashier-order-group-heading">
-                                            <h3>Ready for Pickup</h3><span id="cashier-ready-group-count">0</span></div>
+                                            <div class="cashier-order-group-heading__title"><h3>Ready for Pickup</h3><span id="cashier-ready-group-count">0</span></div>
+                                            <button type="button" class="cashier-action-button is-danger cashier-cancel-all-button" data-cancel-group="ready" disabled>Cancel All</button>
+                                        </div>
                                         <div id="ready-orders-list-dash" class="cashier-order-list"></div>
                                     </section>
                                 </div>

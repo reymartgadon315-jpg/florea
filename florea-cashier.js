@@ -12,6 +12,7 @@
     let sessionTimer = null;
     let cancelConfirmationSequence = 0;
     const cancelConfirmationTriggers = new WeakMap();
+    const cancellingGroups = new Set();
 
     const cashierScreen = document.getElementById('cashier-dashboard');
     const newOrdersList = document.getElementById('new-orders-list-dash');
@@ -215,6 +216,16 @@
         document.getElementById('cashier-active-group-count').textContent = String(activeOrders.length);
         document.getElementById('cashier-ready-group-count').textContent = String(readyOrders.length);
         document.getElementById('cashier-order-count').textContent = String(orders.length);
+        [
+            ['new', newOrders.length],
+            ['preparing', activeOrders.length],
+            ['ready', readyOrders.length]
+        ].forEach(([status, count]) => {
+            const button = document.querySelector(`[data-cancel-group="${status}"]`);
+            if (!button) return;
+            button.disabled = count === 0 || cancellingGroups.size > 0;
+            button.textContent = cancellingGroups.has(status) ? 'Cancelling...' : 'Cancel All';
+        });
         renderOrderGroup(newOrdersList, newOrders, 'No new orders yet.');
         renderOrderGroup(activeOrdersList, activeOrders, 'No orders are being prepared.');
         renderOrderGroup(readyOrdersList, readyOrders, 'No orders are ready for pickup.');
@@ -605,6 +616,58 @@
         return { order: updatedOrder };
     }
 
+    async function cancelOrderGroup(status) {
+        if (!['new', 'preparing', 'ready'].includes(status) || cancellingGroups.size > 0) return;
+        const groupOrders = orders.filter(order => orderStatus(order) === status);
+        if (!groupOrders.length) return;
+
+        const groupName = {
+            new: 'new',
+            preparing: 'active',
+            ready: 'ready for pickup'
+        }[status];
+        const confirmation = `Cancel all ${groupOrders.length} ${groupName} order(s)? Reserved inventory will be returned to stock.`;
+        if (!window.confirm(confirmation)) return;
+
+        cancellingGroups.add(status);
+        renderOrders();
+        let cancelledCount = 0;
+        const failures = [];
+        try {
+            for (const order of groupOrders) {
+                try {
+                    const result = await saveOrderStatus(order.id, 'cancelled');
+                    if (!result || !result.order) {
+                        throw new Error('The server did not return the updated order.');
+                    }
+                    const updatedOrders = orders.map(item =>
+                        item.id === result.order.id ? result.order : item
+                    );
+                    trackChanges(updatedOrders);
+                    setOrders(updatedOrders);
+                    renderOrders();
+                    updateStats();
+                    cancelledCount += 1;
+                } catch (error) {
+                    console.error(`Unable to cancel order ${order.id} in the bulk cancellation.`, error);
+                    failures.push(`${order.id}: ${error.message || 'Cancellation failed.'}`);
+                }
+            }
+        } finally {
+            cancellingGroups.delete(status);
+            renderOrders();
+        }
+
+        if (failures.length) {
+            showFeedback(
+                `Cancelled ${cancelledCount} of ${groupOrders.length} ${groupName} orders. ${failures.join('; ')}`,
+                true
+            );
+        } else {
+            showFeedback(`Cancelled all ${cancelledCount} ${groupName} orders; reserved stock was restored.`);
+        }
+    }
+
     async function verifyPayment(orderId, paymentMethod) {
         const order = orders.find(item => String(item.id) === String(orderId));
         if (!order) throw new Error('This order is no longer available. Refresh and try again.');
@@ -736,6 +799,12 @@
     }
 
     cashierScreen.addEventListener('click', event => {
+        const cancelGroupButton = event.target.closest('[data-cancel-group]');
+        if (cancelGroupButton) {
+            event.preventDefault();
+            void cancelOrderGroup(cancelGroupButton.dataset.cancelGroup);
+            return;
+        }
         const refreshFeedbackButton = event.target.closest('[data-cashier-feedback-refresh]');
         if (refreshFeedbackButton) {
             void syncCustomerFeedback();

@@ -4284,7 +4284,15 @@ body.admin-view #admin-login > div:first-child,
     margin-bottom: 12px;
 }
 
-.cashier-order-group-heading > span {
+.cashier-order-group-heading__title {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+}
+
+.cashier-order-group-heading > span,
+.cashier-order-group-heading__title > span {
     display: inline-grid;
     place-items: center;
     min-width: 24px;
@@ -4295,6 +4303,18 @@ body.admin-view #admin-login > div:first-child,
     color: #8F4F5B;
     font-size: 11px;
     font-weight: 800;
+}
+
+.cashier-cancel-all-button {
+    min-height: 28px;
+    padding: 0 8px;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.cashier-cancel-all-button:disabled {
+    cursor: not-allowed;
+    opacity: .55;
 }
 
 .cashier-order-list {
@@ -7446,7 +7466,8 @@ body.customer-view #product-details .product-hero-image {
 
 .cashier-feedback-nav-count,
 .cashier-summary-icon,
-.cashier-order-group-heading > span {
+.cashier-order-group-heading > span,
+.cashier-order-group-heading__title > span {
     background: var(--cashier-panel);
     color: var(--cashier-accent);
 }
