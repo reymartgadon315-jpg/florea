@@ -481,7 +481,7 @@
             startupFlickerTimer = window.setTimeout(() => {
                 stage.classList.remove('is-startup-flicker');
                 startupFlickerTimer = null;
-            }, 2100);
+            }, 5000);
         }
 
         function animate(now) {

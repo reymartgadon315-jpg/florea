@@ -8441,7 +8441,7 @@ body.admin-view #admin-login > div:first-child,
 
 .staff-login-stage.is-startup-flicker .staff-lamp-bulb-photo,
 .staff-login-stage.is-startup-flicker .staff-lamp-bulb {
-    animation: staff-lamp-startup-flicker 2.1s steps(1, end) both;
+    animation: staff-lamp-startup-flicker 5s steps(1, end) both;
     transition: none;
 }
 
