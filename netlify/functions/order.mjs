@@ -16,6 +16,10 @@ import { maintenanceResponse } from './lib/maintenance.mjs';
 
 export const config = { path: '/api/orders/:orderId' };
 
+export function canVerifyPayment(order) {
+    return order.status === 'ready';
+}
+
 function jsonResponse(statusCode, body) {
     return new Response(JSON.stringify(body), {
         status: statusCode,
@@ -273,6 +277,11 @@ export default async function handler(request, context) {
                 return jsonResponse(200, { order });
             }
             return jsonResponse(409, { error: 'Payment is already verified and cannot be changed.' });
+        }
+        if (!canVerifyPayment(order)) {
+            return jsonResponse(409, {
+                error: 'Payment can only be verified when the order is ready for pickup.'
+            });
         }
 
         const inventory = await readInventory(getInventoryStore());

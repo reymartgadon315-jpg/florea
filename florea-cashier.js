@@ -80,7 +80,7 @@
             actions.push(`<button type="button" class="cashier-action-button is-danger" data-order-action="cancelled" data-order-id="${escapedId}">Cancel Order</button>`);
         }
 
-        const payment = order.paymentStatus !== 'paid' && status !== 'cancelled'
+        const payment = order.paymentStatus !== 'paid' && status === 'ready'
             ? `<div class="cashier-order-card__payment">
                 <div class="cashier-order-card__payment-options" role="radiogroup" aria-label="Payment method for order ${escapedId}">
                     <label class="cashier-payment-option">
@@ -622,6 +622,9 @@
             });
         }
         if (orderStatus(order) === 'cancelled') throw new Error('Cancelled orders cannot be marked as paid.');
+        if (orderStatus(order) !== 'ready') {
+            throw new Error('Payment can only be verified when the order is ready for pickup.');
+        }
         const itemDetails = await window.FloreaInventory.snapshotLocalOrderCosts(order.itemDetails || []);
         const updatedOrder = {
             ...order,
