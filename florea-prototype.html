@@ -237,13 +237,15 @@
                 <button class="install-app-dialog__close" type="button" aria-label="Close feedback form" onclick="closeCustomerFeedback()">&times;</button>
             </div>
             <div class="install-app-dialog__content">
-                <p>We'd love to hear about your Floréa experience.</p>
-                <label for="customer-feedback-name">Your name</label>
-                <input id="customer-feedback-name" class="input" type="text" autocomplete="name" maxlength="80" required>
-                <label for="customer-feedback-message">Your feedback</label>
-                <textarea id="customer-feedback-message" class="input" rows="5" maxlength="1000" placeholder="Tell us what you think…" required></textarea>
+                <div id="customer-feedback-fields" class="customer-feedback-fields">
+                    <p>We'd love to hear about your Floréa experience.</p>
+                    <label for="customer-feedback-name">Your name</label>
+                    <input id="customer-feedback-name" class="input" type="text" autocomplete="name" maxlength="80" required>
+                    <label for="customer-feedback-message">Your feedback</label>
+                    <textarea id="customer-feedback-message" class="input" rows="5" maxlength="1000" placeholder="Tell us what you think…" required></textarea>
+                    <button class="btn btn-primary btn-block" type="submit">Send Feedback</button>
+                </div>
                 <p id="customer-feedback-status" class="customer-feedback-status" role="status" aria-live="polite" hidden></p>
-                <button class="btn btn-primary btn-block" type="submit">Send Feedback</button>
             </div>
         </form>
     </dialog>
@@ -1938,11 +1940,13 @@
                     else step.removeAttribute('aria-current');
                 });
                 const customerName = localStorage.getItem('florea-watched-order-customer-name') || '';
-                const customerPrefix = customerName ? `${customerName}, ` : '';
+                const customerGreeting = customerName
+                    ? `Thank you, ${customerName}! `
+                    : 'Thank you! ';
                 const progressMessage = message || ({
                     new: 'Your order has been received. Our team will confirm it shortly.',
-                    preparing: `${customerPrefix}PA WAIT LANG PO ORDERS NIYO`,
-                    ready: `${customerPrefix}OKAY NA PO ORDERS NIYO`
+                    preparing: `${customerGreeting}We're preparing your order now. Please wait a moment.`,
+                    ready: `${customerGreeting}Your order is ready. Our staff will bring it to you shortly.`
                 })[normalizedStatus];
                 if (messageElement.textContent !== progressMessage) {
                     messageElement.textContent = progressMessage;
@@ -1953,55 +1957,99 @@
                 const normalizedCustomerName = typeof customerName === 'string'
                     ? customerName.trim()
                     : '';
-                const displayName = normalizedCustomerName || 'Customer';
-                const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent) ||
-                    (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
-                const messages = {
-                    preparing: `${displayName}, PA WAIT LANG PO ORDERS NIYO`,
-                    ready: `${displayName}, OKAY NA PO ORDERS NIYO`,
-                    completed: `${displayName}, THANK YOU SO MUCH!`,
-                    cancelled: 'Your order was cancelled.'
+                const thankYou = normalizedCustomerName
+                    ? `Thank you, ${normalizedCustomerName}!`
+                    : 'Thank you!';
+                const copy = {
+                    preparing: {
+                        title: 'Order received',
+                        message: `${thankYou} We're preparing your order now. Please wait a moment.`,
+                        icon: '<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>'
+                    },
+                    ready: {
+                        title: 'Your order is ready',
+                        message: `${thankYou} Your order is ready. Our staff will bring it to you shortly.`,
+                        icon: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>'
+                    },
+                    completed: {
+                        title: 'Order completed',
+                        message: `${thankYou} Your order has been completed.`,
+                        icon: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>'
+                    },
+                    cancelled: {
+                        title: 'Order cancelled',
+                        message: 'Your order was cancelled. Please contact the café if you have questions.',
+                        icon: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>'
+                    }
                 };
-                const message = messages[status];
-                if (!message) return;
-                const isInstalledApp =
-                    window.matchMedia('(display-mode: standalone)').matches ||
-                    window.navigator.standalone === true;
-                if (isIOS && isInstalledApp) return;
+                const statusCopy = copy[status];
+                if (!statusCopy) return;
 
                 let toast = document.getElementById('florea-order-status-toast');
                 if (!toast) {
                     toast = document.createElement('div');
                     toast.id = 'florea-order-status-toast';
+                    toast.className = 'fl-toast-wrap';
+                    toast.hidden = true;
+                    toast.innerHTML = `
+                        <div class="fl-toast">
+                            <div class="fl-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"></svg>
+                            </div>
+                            <div class="fl-toast__copy">
+                                <p class="fl-title"></p>
+                                <p class="fl-msg"></p>
+                            </div>
+                            <button class="fl-close" type="button" aria-label="Dismiss notification">&times;</button>
+                            <span class="fl-bar" aria-hidden="true"></span>
+                        </div>`;
                     toast.setAttribute('role', 'status');
                     toast.setAttribute('aria-live', 'polite');
-                    toast.className = 'florea-order-status-toast';
                     document.body.appendChild(toast);
-                }
-                toast.setAttribute('aria-label', message);
-                if (status === 'preparing') {
-                    const banner = document.createElement('img');
-                    banner.className = 'florea-order-status-toast__banner';
-                    banner.src = 'assets/order-waiting-banner.webp';
-                    banner.alt = '';
 
-                    const name = document.createElement('span');
-                    name.className = 'florea-order-status-toast__customer-name';
-                    name.textContent = displayName;
-
-                    toast.replaceChildren(banner, name);
-                    toast.classList.add('is-banner');
-                } else {
-                    toast.classList.remove('is-banner');
-                    toast.textContent = message;
+                    const card = toast.querySelector('.fl-toast');
+                    const closeButton = toast.querySelector('.fl-close');
+                    closeButton.addEventListener('click', () => {
+                        window.clearTimeout(toast.hideTimer);
+                        window.clearTimeout(toast.dismissTimer);
+                        card.classList.remove('in');
+                        card.classList.add('out');
+                        toast.dismissTimer = window.setTimeout(() => {
+                            if (!card.classList.contains('in')) toast.hidden = true;
+                        }, 300);
+                    });
                 }
-                toast.classList.remove('is-visible');
-                void toast.offsetWidth;
-                toast.classList.add('is-visible');
+
+                const card = toast.querySelector('.fl-toast');
+                const progressBar = toast.querySelector('.fl-bar');
+                const icon = toast.querySelector('.fl-icon svg');
+                const duration = 6000;
+
+                toast.querySelector('.fl-title').textContent = statusCopy.title;
+                toast.querySelector('.fl-msg').textContent = statusCopy.message;
+                icon.innerHTML = statusCopy.icon;
+                card.classList.toggle('ready', status === 'ready' || status === 'completed');
+                card.classList.toggle('cancelled', status === 'cancelled');
+
+                const nextProgressBar = document.createElement('span');
+                nextProgressBar.className = 'fl-bar';
+                nextProgressBar.setAttribute('aria-hidden', 'true');
+                nextProgressBar.style.setProperty('--toast-duration', `${duration}ms`);
+                progressBar.replaceWith(nextProgressBar);
+
                 window.clearTimeout(toast.hideTimer);
+                window.clearTimeout(toast.dismissTimer);
+                toast.hidden = false;
+                card.classList.remove('out');
+                void card.offsetWidth;
+                card.classList.add('in');
                 toast.hideTimer = window.setTimeout(() => {
-                    toast.classList.remove('is-visible');
-                }, 4200);
+                    card.classList.remove('in');
+                    card.classList.add('out');
+                    toast.dismissTimer = window.setTimeout(() => {
+                        if (!card.classList.contains('in')) toast.hidden = true;
+                    }, 300);
+                }, duration);
             }
 
             async function checkCustomerOrderStatus() {

@@ -16,7 +16,6 @@ self.addEventListener('install', event => {
     '/florea-logo-192.png',
     '/florea-logo-512.png',
     '/assets/florea-anglepoise-lamp.png',
-    '/assets/order-waiting-banner.webp',
     '/site.webmanifest'
     ];
     event.waitUntil(
@@ -89,6 +88,15 @@ self.addEventListener('fetch', event => {
 
 const pendingNotifications = new Set();
 
+function getOrderNotificationBody(status, customerName) {
+    const thankYou = `Thank you, ${customerName}!`;
+    if (status === 'completed') return `${thankYou} Your order has been completed.`;
+    if (status === 'ready') {
+        return `${thankYou} Your order is ready. Our staff will bring it to you shortly.`;
+    }
+    return `${thankYou} We're preparing your order now. Please wait a moment.`;
+}
+
 async function showOrderNotification(message) {
     const status = ['preparing', 'ready', 'completed'].includes(message.status) ? message.status : 'ready';
     const orderId = typeof message.orderId === 'string' ? message.orderId : 'order';
@@ -102,18 +110,13 @@ async function showOrderNotification(message) {
         if (existing.some(notification => notification.data?.status === status)) return;
 
         const ready = status === 'ready';
-        const completed = status === 'completed';
         const customerName = typeof message.customerName === 'string' && message.customerName.trim()
             ? message.customerName.trim()
             : 'Customer';
         await self.registration.showNotification(
             message.title || 'Floréa',
             {
-                body: message.body || (completed
-                    ? `${customerName}, THANK YOU SO MUCH!`
-                    : ready
-                        ? `${customerName}, OKAY NA PO ORDERS NIYO`
-                        : `${customerName}, PA WAIT LANG PO ORDERS NIYO`),
+                body: message.body || getOrderNotificationBody(status, customerName),
                 icon: '/florea-logo-512.png',
                 badge: '/florea-logo-192.png',
                 data: { url: message.url || '/', orderId, status },
@@ -154,15 +157,10 @@ self.addEventListener('message', event => {
         ? message.customerName.trim()
         : 'Customer';
     const ready = message.status === 'ready';
-    const completed = message.status === 'completed';
     event.waitUntil(showOrderNotification({
         ...message,
         title: 'Floréa',
-        body: completed
-            ? `${customerName}, THANK YOU SO MUCH!`
-            : ready
-                ? `${customerName}, OKAY NA PO ORDERS NIYO`
-                : `${customerName}, PA WAIT LANG PO ORDERS NIYO`
+        body: getOrderNotificationBody(message.status, customerName)
     }));
 });
 

@@ -405,10 +405,10 @@ export default async function handler(request, context) {
                         await sendPushWithRetry(subscription, {
                             title: 'Floréa',
                             body: completed
-                                ? `${customerName}, THANK YOU SO MUCH!`
+                                ? `Thank you, ${customerName}! Your order has been completed.`
                                 : ready
-                                    ? `${customerName}, OKAY NA PO ORDERS NIYO`
-                                    : `${customerName}, PA WAIT LANG PO ORDERS NIYO`,
+                                    ? `Thank you, ${customerName}! Your order is ready. Our staff will bring it to you shortly.`
+                                    : `Thank you, ${customerName}! We're preparing your order now. Please wait a moment.`,
                             url: '/menu',
                             orderId,
                             status: payload.status

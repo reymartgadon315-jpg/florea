@@ -1075,14 +1075,21 @@ const customerFeedbackStorageKey = 'florea-customer-feedback';
 function openCustomerFeedback() {
   const dialog = document.getElementById('customer-feedback-dialog');
   const form = document.getElementById('customer-feedback-form');
+  const fields = document.getElementById('customer-feedback-fields');
   const nameInput = document.getElementById('customer-feedback-name');
   const status = document.getElementById('customer-feedback-status');
-  if (!dialog || !form || !nameInput || !status) {
+  if (!dialog || !form || !fields || !nameInput || !status) {
     console.error('Customer feedback form is unavailable.');
     return;
   }
 
   form.reset();
+  fields.hidden = false;
+  fields.classList.remove('is-fading-out');
+  fields.removeAttribute('aria-hidden');
+  fields.querySelectorAll('input, textarea, button').forEach(control => {
+    control.disabled = false;
+  });
   status.hidden = true;
   status.classList.remove('is-error');
   try {
@@ -1108,6 +1115,7 @@ async function submitCustomerFeedback(event) {
   const nameInput = document.getElementById('customer-feedback-name');
   const messageInput = document.getElementById('customer-feedback-message');
   const status = document.getElementById('customer-feedback-status');
+  const fields = document.getElementById('customer-feedback-fields');
   const submitButton = form.querySelector('button[type="submit"]');
   const customerName = nameInput.value.trim();
   const message = messageInput.value.trim();
@@ -1120,6 +1128,7 @@ async function submitCustomerFeedback(event) {
   }
 
   submitButton.disabled = true;
+  let submissionSucceeded = false;
   status.hidden = true;
   status.classList.remove('is-error');
   try {
@@ -1146,8 +1155,19 @@ async function submitCustomerFeedback(event) {
     }
 
     form.reset();
+    submissionSucceeded = true;
+    fields.setAttribute('aria-hidden', 'true');
+    fields.classList.add('is-fading-out');
+    fields.querySelectorAll('input, textarea, button').forEach(control => {
+      control.disabled = true;
+    });
     status.textContent = 'Thank you! Your feedback was sent to the café.';
     status.hidden = false;
+    window.setTimeout(() => {
+      if (fields.isConnected && fields.classList.contains('is-fading-out')) {
+        fields.hidden = true;
+      }
+    }, 240);
     window.FloreaCustomerSession.update({
       feedbackOpen: false,
       feedbackDraft: { name: '', message: '' }
@@ -1158,7 +1178,7 @@ async function submitCustomerFeedback(event) {
     status.classList.add('is-error');
     status.hidden = false;
   } finally {
-    submitButton.disabled = false;
+    if (!submissionSucceeded) submitButton.disabled = false;
   }
 }
 
