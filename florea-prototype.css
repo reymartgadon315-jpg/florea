@@ -8912,9 +8912,12 @@ body.customer-view #qr-landing .customer-featured-card__price {
 #admin-login .cashier-login-page,
 #cashier-login .cashier-login-page {
     display: block;
+    box-sizing: border-box;
     min-height: 100vh;
     min-height: 100dvh;
-    padding: clamp(18px, 4vw, 48px);
+    height: 100vh;
+    height: 100dvh;
+    padding: 0;
     overflow: hidden;
     background:
         radial-gradient(ellipse at 38% 72%, rgba(181, 111, 42, .12), transparent 42%),
@@ -8935,10 +8938,13 @@ body.admin-view #admin-login > div:first-child,
     grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr);
     align-items: center;
     gap: clamp(18px, 4vw, 58px);
-    width: min(1280px, 100%);
-    min-height: calc(100vh - clamp(36px, 8vw, 96px));
-    min-height: calc(100dvh - clamp(36px, 8vw, 96px));
-    margin: 0 auto;
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
 }
 
 .staff-lamp-scene {
@@ -8954,8 +8960,9 @@ body.admin-view #admin-login > div:first-child,
 
 .staff-lamp-art {
     display: block;
-    width: min(100%, 640px);
-    height: auto;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
     overflow: visible;
     filter: drop-shadow(0 22px 28px rgba(0, 0, 0, .28));
     mix-blend-mode: screen;
@@ -9088,19 +9095,24 @@ body.admin-view #admin-login > div:first-child,
 }
 
 .staff-lamp-instruction {
-    display: grid;
-    justify-items: center;
-    gap: 7px;
-    margin-top: 0;
-    color: rgba(250, 233, 206, .74);
-    font-size: 13px;
-    line-height: 1.5;
-    text-align: center;
-    transition: color .35s ease;
+    pointer-events: none;
 }
 
-.staff-login-stage.is-on .staff-lamp-instruction {
-    color: #f2cf8a;
+.staff-lamp-instruction text {
+    fill: rgba(250, 233, 206, .82);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    paint-order: stroke;
+    stroke: rgba(20, 14, 9, .92);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+    transition: fill .35s ease;
+}
+
+.staff-login-stage.is-on .staff-lamp-instruction text {
+    fill: #f2cf8a;
 }
 
 .staff-login-panel {
@@ -9257,8 +9269,10 @@ body.admin-view #admin-login > div:first-child,
 @media (max-width: 760px) {
     #admin-login .cashier-login-page,
     #cashier-login .cashier-login-page {
-        padding: 18px 16px 28px;
-        overflow: auto;
+        height: 100dvh;
+        min-height: 100dvh;
+        padding: 0;
+        overflow: hidden;
     }
 
     .staff-login-stage {
@@ -9279,7 +9293,10 @@ body.admin-view #admin-login > div:first-child,
     }
 
     .staff-lamp-instruction {
-        margin-top: 0;
+        max-width: 200px;
+    }
+
+    .staff-lamp-instruction text {
         font-size: 12px;
     }
 
@@ -9548,7 +9565,7 @@ body.admin-view #admin-login > div:first-child,
     body.staff-portal-view:has(#admin-login.active) #admin-login .cashier-login-page {
         height: 100dvh !important;
         min-height: 100dvh !important;
-        padding: 10px 14px;
+        padding: 0;
         overflow: hidden !important;
     }
 
@@ -11478,5 +11495,88 @@ body.customer-view #menu-home #customer-featured-grid .customer-catalog-card__pr
     body.customer-view #menu-home #customer-best-seller-grid .customer-catalog-card__price,
     body.customer-view #menu-home #customer-featured-grid .customer-catalog-card__price {
         font-size: 18px;
+    }
+}
+
+/* Staff login definitive full-screen layout */
+body.staff-portal-view #admin-login,
+body.staff-portal-view #cashier-login,
+body.staff-portal-view #admin-login.active,
+body.staff-portal-view #cashier-login.active {
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+body.staff-portal-view #admin-login .cashier-login-page,
+body.staff-portal-view #cashier-login .cashier-login-page {
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+body.staff-portal-view #admin-login .staff-login-stage,
+body.staff-portal-view #cashier-login .staff-login-stage {
+    box-sizing: border-box !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    grid-template-columns: minmax(0, 58%) minmax(340px, 42%) !important;
+    align-items: center !important;
+    gap: 0 !important;
+    margin: 0 !important;
+    padding: 0 clamp(16px, 3vw, 48px) !important;
+}
+
+body.staff-portal-view #admin-login .staff-lamp-scene,
+body.staff-portal-view #cashier-login .staff-lamp-scene {
+    width: 100%;
+    height: 100dvh;
+    align-content: center !important;
+}
+
+body.staff-portal-view #admin-login .staff-lamp-art,
+body.staff-portal-view #cashier-login .staff-lamp-art {
+    width: min(100%, 760px) !important;
+    height: auto !important;
+    max-width: 760px !important;
+    max-height: none !important;
+}
+
+@media (max-width: 899px) {
+    body.staff-portal-view #admin-login .staff-login-stage,
+    body.staff-portal-view #cashier-login .staff-login-stage {
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows: minmax(260px, 52dvh) minmax(0, 48dvh);
+        gap: 0 !important;
+        padding: 0 12px 12px !important;
+        overflow-y: auto !important;
+    }
+
+    body.staff-portal-view #admin-login .staff-lamp-scene,
+    body.staff-portal-view #cashier-login .staff-lamp-scene {
+        height: 52dvh !important;
+    }
+
+    body.staff-portal-view #admin-login .staff-lamp-art,
+    body.staff-portal-view #cashier-login .staff-lamp-art {
+        width: min(100%, 560px) !important;
+        height: 52dvh !important;
+        max-width: 560px !important;
+    }
+
+    body.staff-portal-view #admin-login .staff-login-panel,
+    body.staff-portal-view #cashier-login .staff-login-panel {
+        position: relative !important;
+        width: min(100%, 440px) !important;
+        margin: 0 auto !important;
+        justify-self: center;
     }
 }

@@ -229,7 +229,7 @@
 
     function lampArtwork(instanceId) {
         return `
-            <svg class="staff-lamp-art" viewBox="0 0 785 768" role="group" aria-label="Desk lamp with a pull chain">
+            <svg class="staff-lamp-art" viewBox="0 0 785 768" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Desk lamp with a pull chain">
                 <defs>
                     <linearGradient id="lamp-metal-${instanceId}" x1="0" y1="0" x2="1" y2="1">
                         <stop offset="0" stop-color="#6f5131"/>
@@ -348,6 +348,9 @@
                     <circle data-chain-ball cx="400" cy="347" r="15"/>
                     <circle data-chain-ball-highlight cx="396" cy="343" r="4"/>
                 </g>
+                <g class="staff-lamp-instruction" aria-live="polite">
+                    <text x="400" y="400" text-anchor="middle" data-lamp-instruction>Tap or pull the chain</text>
+                </g>
             </svg>`;
     }
 
@@ -365,10 +368,7 @@
         const panel = stage.querySelector('[data-lamp-login]');
         if (!scene || !panel) return;
 
-        scene.innerHTML = `${lampArtwork(instanceId)}
-            <p class="staff-lamp-instruction">
-                <span data-lamp-instruction aria-live="polite">Tap or pull the hanging chain down to turn on the staff login</span>
-            </p>`;
+        scene.innerHTML = lampArtwork(instanceId);
         const svg = scene.querySelector('svg');
         const chain = scene.querySelector('[data-pull-chain]');
         const linksGroup = scene.querySelector('[data-chain-links]');
@@ -468,8 +468,8 @@
                 ? 'Tap or pull lamp chain to hide staff login'
                 : 'Tap or pull lamp chain to show staff login');
             instruction.textContent = isOn
-                ? 'Tap or pull the chain again to switch off and hide the login'
-                : 'Tap or pull the hanging chain down to turn on the staff login';
+                ? 'Tap or pull the chain again'
+                : 'Tap or pull the chain';
             panel.setAttribute('aria-hidden', String(!isOn));
             panel.inert = !isOn;
             if (stateChanged) soundController.transition(isOn);
