@@ -1071,6 +1071,35 @@ function updateCustomerGreeting(name) {
 }
 
 const customerFeedbackStorageKey = 'florea-customer-feedback';
+let customerFeedbackSuccessTimer = null;
+let customerFeedbackSuccessToastTimer = null;
+let customerFeedbackSuccessToastCleanupTimer = null;
+
+function showCustomerFeedbackSuccessToast() {
+  let toast = document.getElementById('customer-feedback-success-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'customer-feedback-success-toast';
+    toast.className = 'customer-feedback-success-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    document.body.append(toast);
+  }
+
+  window.clearTimeout(customerFeedbackSuccessToastTimer);
+  window.clearTimeout(customerFeedbackSuccessToastCleanupTimer);
+  toast.textContent = 'Thank you! Your feedback was sent to the café.';
+  toast.hidden = false;
+  toast.classList.remove('is-visible');
+  void toast.offsetWidth;
+  toast.classList.add('is-visible');
+  customerFeedbackSuccessToastTimer = window.setTimeout(() => {
+    toast.classList.remove('is-visible');
+    customerFeedbackSuccessToastCleanupTimer = window.setTimeout(() => {
+      if (!toast.classList.contains('is-visible')) toast.hidden = true;
+    }, 220);
+  }, 4000);
+}
 
 function openCustomerFeedback() {
   const dialog = document.getElementById('customer-feedback-dialog');
@@ -1083,6 +1112,9 @@ function openCustomerFeedback() {
     return;
   }
 
+  window.clearTimeout(customerFeedbackSuccessTimer);
+  customerFeedbackSuccessTimer = null;
+  dialog.classList.remove('is-success-closing');
   form.reset();
   fields.hidden = false;
   fields.classList.remove('is-fading-out');
@@ -1161,13 +1193,17 @@ async function submitCustomerFeedback(event) {
     fields.querySelectorAll('input, textarea, button').forEach(control => {
       control.disabled = true;
     });
-    status.textContent = 'Thank you! Your feedback was sent to the café.';
-    status.hidden = false;
-    window.setTimeout(() => {
-      if (fields.isConnected && fields.classList.contains('is-fading-out')) {
-        fields.hidden = true;
-      }
-    }, 240);
+    status.hidden = true;
+    const dialog = document.getElementById('customer-feedback-dialog');
+    dialog.classList.add('is-success-closing');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    customerFeedbackSuccessTimer = window.setTimeout(() => {
+      fields.hidden = true;
+      if (dialog.open) dialog.close();
+      dialog.classList.remove('is-success-closing');
+      customerFeedbackSuccessTimer = null;
+      showCustomerFeedbackSuccessToast();
+    }, reduceMotion ? 0 : 650);
     window.FloreaCustomerSession.update({
       feedbackOpen: false,
       feedbackDraft: { name: '', message: '' }
