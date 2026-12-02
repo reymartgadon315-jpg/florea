@@ -11556,6 +11556,22 @@ body.staff-portal-view #cashier-login .staff-lamp-art {
     object-fit: contain;
 }
 
+body.staff-portal-view #admin-login .staff-login-panel,
+body.staff-portal-view #cashier-login .staff-login-panel {
+    width: min(480px, 92%) !important;
+    max-width: 480px !important;
+    max-height: calc(100dvh - 32px) !important;
+    justify-self: end;
+}
+
+body.staff-portal-view #admin-login .staff-login-panel .cashier-login-card,
+body.staff-portal-view #cashier-login .staff-login-panel .cashier-login-card {
+    width: 100% !important;
+    max-width: 480px !important;
+    max-height: calc(100dvh - 32px) !important;
+    overflow-y: auto;
+}
+
 @media (max-width: 899px) {
     body.staff-portal-view #admin-login .staff-login-stage,
     body.staff-portal-view #cashier-login .staff-login-stage {
@@ -11584,7 +11600,13 @@ body.staff-portal-view #cashier-login .staff-lamp-art {
     body.staff-portal-view #cashier-login .staff-login-panel {
         position: relative !important;
         width: min(100%, 440px) !important;
+        max-height: none !important;
         margin: 0 auto !important;
         justify-self: center;
+    }
+
+    body.staff-portal-view #admin-login .staff-login-panel .cashier-login-card,
+    body.staff-portal-view #cashier-login .staff-login-panel .cashier-login-card {
+        max-height: none !important;
     }
 }
