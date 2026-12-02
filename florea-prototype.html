@@ -1950,12 +1950,16 @@
             }
 
             function showCustomerOrderToast(status, customerName = '') {
+                const normalizedCustomerName = typeof customerName === 'string'
+                    ? customerName.trim()
+                    : '';
+                const displayName = normalizedCustomerName || 'Customer';
                 const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent) ||
                     (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
                 const messages = {
-                    preparing: `${customerName ? `${customerName}, ` : ''}PA WAIT LANG PO ORDERS NIYO`,
-                    ready: `${customerName ? `${customerName}, ` : ''}OKAY NA PO ORDERS NIYO`,
-                    completed: `${customerName ? `${customerName}, ` : ''}THANK YOU SO MUCH!`,
+                    preparing: `${displayName}, PA WAIT LANG PO ORDERS NIYO`,
+                    ready: `${displayName}, OKAY NA PO ORDERS NIYO`,
+                    completed: `${displayName}, THANK YOU SO MUCH!`,
                     cancelled: 'Your order was cancelled.'
                 };
                 const message = messages[status];
@@ -1974,7 +1978,23 @@
                     toast.className = 'florea-order-status-toast';
                     document.body.appendChild(toast);
                 }
-                toast.textContent = message;
+                toast.setAttribute('aria-label', message);
+                if (status === 'preparing') {
+                    const banner = document.createElement('img');
+                    banner.className = 'florea-order-status-toast__banner';
+                    banner.src = 'assets/order-waiting-banner.webp';
+                    banner.alt = '';
+
+                    const name = document.createElement('span');
+                    name.className = 'florea-order-status-toast__customer-name';
+                    name.textContent = displayName;
+
+                    toast.replaceChildren(banner, name);
+                    toast.classList.add('is-banner');
+                } else {
+                    toast.classList.remove('is-banner');
+                    toast.textContent = message;
+                }
                 toast.classList.remove('is-visible');
                 void toast.offsetWidth;
                 toast.classList.add('is-visible');
@@ -2006,7 +2026,10 @@
                     if (['preparing', 'ready', 'completed', 'cancelled'].includes(order.status) &&
                         order.status !== lastObservedOrderStatus) {
                         lastObservedOrderStatus = order.status;
-                        showCustomerOrderToast(order.status, order.customerName || '');
+                        showCustomerOrderToast(
+                            order.status,
+                            order.customerName || localStorage.getItem('florea-watched-order-customer-name') || ''
+                        );
                         if (localStorage.getItem('florea-watched-order-notifications') === 'true') {
                             try {
                                 const registration = await navigator.serviceWorker.ready;

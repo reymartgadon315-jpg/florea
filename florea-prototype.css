@@ -2926,7 +2926,7 @@ h4,
         line-height: 1.15;
     }
 
-    body.customer-view #qr-landing .hero-banner > p[style*="max-width:220px"] {
+    body.customer-view #qr-landing .hero-banner > p[style*="max-width:320px"] {
         max-width: 420px !important;
         font-size: 16px !important;
         line-height: 1.6;
@@ -2935,6 +2935,104 @@ h4,
     body.customer-view #qr-landing .customer-featured-items {
         display: flex !important;
         overflow-x: auto !important;
+    }
+}
+
+@media (min-width: 1000px) and (max-width: 1279px) {
+    body.customer-view #qr-landing.screen.active {
+        grid-template-columns: minmax(300px, 38%) minmax(0, 1fr);
+    }
+
+    body.customer-view #qr-landing .customer-brand-header {
+        padding: clamp(28px, 4vw, 48px) !important;
+    }
+
+    body.customer-view #qr-landing .customer-brand-header > div[style*="position:relative"] {
+        gap: clamp(28px, 7vh, 64px);
+    }
+
+    body.customer-view .customer-landing-content {
+        padding: clamp(24px, 3vw, 40px) !important;
+    }
+
+    body.customer-view #qr-landing .hero-banner {
+        padding: 26px;
+    }
+
+    body.customer-view #qr-landing .hero-banner h2 {
+        font-size: clamp(26px, 2.7vw, 34px) !important;
+    }
+}
+
+@media (min-width: 768px) {
+    body.customer-view .customer-menu-footer {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 20px 0;
+        text-align: left;
+    }
+
+    body.customer-view .customer-menu-footer > div {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    body.customer-view .customer-menu-footer .customer-facebook-link,
+    body.customer-view .customer-menu-footer .customer-instagram-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 40px;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        white-space: nowrap;
+    }
+
+    body.customer-view .customer-menu-footer .customer-facebook-link {
+        color: #1877F2;
+    }
+
+    body.customer-view .customer-menu-footer .customer-instagram-link {
+        color: #C13584;
+    }
+
+    body.customer-view .customer-menu-footer .customer-facebook-link svg,
+    body.customer-view .customer-menu-footer .customer-instagram-link svg {
+        width: 15px;
+        height: 15px;
+        flex: 0 0 auto;
+    }
+
+    body.customer-view .customer-menu-footer .customer-facebook-link svg {
+        fill: currentColor;
+    }
+
+    body.customer-view .customer-menu-footer .customer-instagram-link svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+    }
+
+    body.customer-view .customer-menu-footer .customer-instagram-link .instagram-icon-dot {
+        fill: currentColor;
+        stroke: none;
+    }
+
+    body.customer-view .customer-menu-footer__hours {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 11px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 600;
     }
 }
 
@@ -7182,6 +7280,47 @@ body.customer-view #sent-confirmation .customer-sent-footer {
 .florea-order-status-toast.is-visible {
     opacity: 1;
     transform: translate(-50%, 0);
+}
+
+.florea-order-status-toast.is-banner {
+    width: min(480px, calc(100vw - 24px));
+    max-width: none;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.florea-order-status-toast__banner {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.florea-order-status-toast__customer-name {
+    position: absolute;
+    top: 18%;
+    left: 44.5%;
+    display: flex;
+    box-sizing: border-box;
+    width: 45%;
+    height: 15%;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #FFC70D, #FFB400);
+    box-shadow: 0 2px 0 #EAA000;
+    color: #512300;
+    font-size: clamp(11px, 3.8vw, 18px);
+    font-weight: 900;
+    line-height: 1;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 body.customer-view #qr-landing {

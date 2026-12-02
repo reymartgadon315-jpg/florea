@@ -172,8 +172,9 @@ as a popup inside the customer dashboard. Push delivery is sent with high urgenc
 is retained by the push service for up to 24 hours. A powered-off or offline device
 cannot display alerts until it is back on and connected; delivery after reconnection
 is best-effort and depends on the browser and operating system.
-If the customer has the order page open, it also checks for status changes every
-2 seconds and uses the service worker to show a phone notification if needed.
+If the customer has the order page open, it checks for status changes every
+2 seconds and shows a personalized waiting-banner toast while the order is being
+prepared. The service worker can also show the native phone notification if needed.
 
 ### SMS updates without installing the site
 

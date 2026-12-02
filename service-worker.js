@@ -16,6 +16,7 @@ self.addEventListener('install', event => {
     '/florea-logo-192.png',
     '/florea-logo-512.png',
     '/assets/florea-anglepoise-lamp.png',
+    '/assets/order-waiting-banner.webp',
     '/site.webmanifest'
     ];
     event.waitUntil(
