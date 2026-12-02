@@ -11503,6 +11503,8 @@ body.staff-portal-view #admin-login,
 body.staff-portal-view #cashier-login,
 body.staff-portal-view #admin-login.active,
 body.staff-portal-view #cashier-login.active {
+    position: fixed !important;
+    inset: 0 !important;
     width: 100vw !important;
     height: 100dvh !important;
     min-height: 100dvh !important;
@@ -11513,6 +11515,8 @@ body.staff-portal-view #cashier-login.active {
 
 body.staff-portal-view #admin-login .cashier-login-page,
 body.staff-portal-view #cashier-login .cashier-login-page {
+    position: fixed !important;
+    inset: 0 !important;
     width: 100vw !important;
     height: 100dvh !important;
     min-height: 100dvh !important;
@@ -11544,15 +11548,19 @@ body.staff-portal-view #cashier-login .staff-lamp-scene {
 
 body.staff-portal-view #admin-login .staff-lamp-art,
 body.staff-portal-view #cashier-login .staff-lamp-art {
-    width: min(100%, 760px) !important;
-    height: auto !important;
-    max-width: 760px !important;
-    max-height: none !important;
+    width: min(100%, 620px) !important;
+    height: min(100dvh, 720px) !important;
+    max-width: 620px !important;
+    max-height: 720px !important;
+    margin: auto !important;
+    object-fit: contain;
 }
 
 @media (max-width: 899px) {
     body.staff-portal-view #admin-login .staff-login-stage,
     body.staff-portal-view #cashier-login .staff-login-stage {
+        position: fixed !important;
+        inset: 0 !important;
         grid-template-columns: minmax(0, 1fr) !important;
         grid-template-rows: minmax(260px, 52dvh) minmax(0, 48dvh);
         gap: 0 !important;
