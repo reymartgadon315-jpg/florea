@@ -11589,7 +11589,7 @@ body.staff-portal-view #cashier-login .staff-login-panel {
 body.staff-portal-view #admin-login .staff-login-panel .cashier-login-card,
 body.staff-portal-view #cashier-login .staff-login-panel .cashier-login-card {
     width: 100% !important;
-    max-width: 480px !important;
+    max-width: 400px !important;
     min-height: min(92dvh, 680px) !important;
     max-height: calc(100dvh - 32px) !important;
     overflow-y: auto;
