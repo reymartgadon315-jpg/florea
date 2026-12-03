@@ -8246,7 +8246,7 @@ body.customer-view #qr-landing .customer-featured-card__name {
 
 #cashier-login .cashier-login-card {
     box-sizing: border-box;
-    width: min(100%, 430px);
+    width: min(100%, 400px);
     padding: 38px 36px 26px;
     border: 1px solid rgba(91, 61, 40, .16);
     border-radius: 26px;
@@ -8595,7 +8595,7 @@ body.customer-view #qr-landing .customer-featured-card__price {
 
 #admin-login .cashier-login-card {
     box-sizing: border-box;
-    width: min(100%, 430px);
+    width: min(100%, 400px);
     padding: 38px 36px 26px;
     border: 1px solid rgba(91, 61, 40, .16);
     border-radius: 26px;
@@ -9190,6 +9190,9 @@ body.admin-view #admin-login > div:first-child,
 .staff-login-panel .cashier-login-card {
     position: relative;
     z-index: 1;
+    min-height: min(80dvh, 720px);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
     margin: 0 auto;
 }
 
@@ -9583,10 +9586,15 @@ body.admin-view #admin-login > div:first-child,
 
     #admin-login .staff-login-stage.is-on .staff-lamp-scene {
         width: min(100%, 230px);
+        height: min(36dvh, 300px);
     }
 
     #admin-login .staff-login-stage.is-on .staff-lamp-pull-chain [data-chain-hit] {
         stroke-width: 100;
+    }
+
+    #admin-login .staff-login-stage.is-on .staff-lamp-art {
+        height: min(36dvh, 300px);
     }
 
     #admin-login .staff-login-stage.is-on .staff-lamp-instruction {
@@ -9597,7 +9605,15 @@ body.admin-view #admin-login > div:first-child,
     }
 
     #admin-login .staff-login-panel .cashier-login-card {
+        min-height: 0;
+        max-height: calc(100dvh - 32px);
         padding: 18px 20px 16px;
+    }
+
+    #admin-login .staff-login-panel .cashier-login-card,
+    #cashier-login .staff-login-panel .cashier-login-card {
+        max-height: calc(100dvh - 44dvh - 40px);
+        overflow-y: auto;
     }
 
     #admin-login .staff-login-panel .cashier-login-logo {
@@ -11585,7 +11601,7 @@ body.staff-portal-view #cashier-login .staff-login-panel .cashier-login-card {
         position: fixed !important;
         inset: 0 !important;
         grid-template-columns: minmax(0, 1fr) !important;
-        grid-template-rows: minmax(220px, 44dvh) minmax(0, 56dvh);
+        grid-template-rows: minmax(200px, 36dvh) minmax(0, 64dvh);
         gap: 0 !important;
         padding: 0 12px 12px !important;
         overflow-y: auto !important;
@@ -11593,13 +11609,13 @@ body.staff-portal-view #cashier-login .staff-login-panel .cashier-login-card {
 
     body.staff-portal-view #admin-login .staff-lamp-scene,
     body.staff-portal-view #cashier-login .staff-lamp-scene {
-        height: 44dvh !important;
+        height: 36dvh !important;
     }
 
     body.staff-portal-view #admin-login .staff-lamp-art,
     body.staff-portal-view #cashier-login .staff-lamp-art {
         width: min(100%, 560px) !important;
-        height: 44dvh !important;
+        height: 36dvh !important;
         max-width: 560px !important;
     }
 
@@ -11615,6 +11631,7 @@ body.staff-portal-view #cashier-login .staff-login-panel .cashier-login-card {
     body.staff-portal-view #admin-login .staff-login-panel .cashier-login-card,
     body.staff-portal-view #cashier-login .staff-login-panel .cashier-login-card {
         min-height: 0 !important;
-        max-height: none !important;
+        max-height: calc(64dvh - 12px) !important;
+        overflow-y: auto;
     }
 }
