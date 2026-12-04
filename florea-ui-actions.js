@@ -425,6 +425,61 @@ window.FloreaCatalogReady = new Promise(resolve => {
             return `₱${value.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         }
 
+        const analyticsMetricAnimations = new WeakMap();
+        function animateAnalyticsMetrics() {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            const metrics = [
+                {
+                    id: 'analytics-order-count',
+                    format: value => Math.round(value).toLocaleString('en-PH')
+                },
+                {
+                    id: 'analytics-order-value',
+                    format: formatAdminCurrency
+                },
+                {
+                    id: 'analytics-product-count',
+                    format: value => Math.round(value).toLocaleString('en-PH')
+                },
+                {
+                    id: 'analytics-gross-profit',
+                    format: formatAdminCurrency
+                }
+            ];
+            const startedAt = performance.now();
+
+            metrics.forEach((metric, index) => {
+                const element = document.getElementById(metric.id);
+                if (!element) return;
+                const targetText = element.textContent.trim();
+                const numericText = targetText.replace(/[^\d.-]/g, '');
+                const targetValue = Number(numericText);
+                if (!numericText || !Number.isFinite(targetValue)) return;
+
+                const previousFrame = analyticsMetricAnimations.get(element);
+                if (previousFrame) cancelAnimationFrame(previousFrame);
+
+                const delay = index * 90;
+                const duration = 850;
+                element.textContent = metric.format(0);
+
+                const update = now => {
+                    const progress = Math.min(1, Math.max(0, (now - startedAt - delay) / duration));
+                    const easedProgress = 1 - Math.pow(1 - progress, 3);
+                    element.textContent = metric.format(targetValue * easedProgress);
+
+                    if (progress < 1) {
+                        analyticsMetricAnimations.set(element, requestAnimationFrame(update));
+                    } else {
+                        element.textContent = targetText;
+                        analyticsMetricAnimations.delete(element);
+                    }
+                };
+                analyticsMetricAnimations.set(element, requestAnimationFrame(update));
+            });
+        }
+
         function getOrderDate(order) {
             const value = order.timestamp || order.createdAt || order.created_at;
             if (!value) return null;
@@ -1979,6 +2034,9 @@ window.FloreaCatalogReady = new Promise(resolve => {
                 break;
             case 'apply-analytics-filter':
                 window.FloreaAdmin?.renderViews();
+                if (document.getElementById('analytics')?.classList.contains('active')) {
+                    animateAnalyticsMetrics();
+                }
                 break;
             case 'reset-analytics-filter':
                 ['analytics-period', 'analytics-from', 'analytics-to'].forEach(id => {
@@ -1986,6 +2044,9 @@ window.FloreaCatalogReady = new Promise(resolve => {
                     if (input) input.value = id === 'analytics-period' ? 'daily' : '';
                 });
                 window.FloreaAdmin?.renderViews();
+                if (document.getElementById('analytics')?.classList.contains('active')) {
+                    animateAnalyticsMetrics();
+                }
                 break;
             case 'download-report': {
                 const row = target.closest('tr');
@@ -2058,6 +2119,9 @@ window.FloreaCatalogReady = new Promise(resolve => {
                 const allFilter = document.querySelector('#inventory-category-filters [data-filter="all"]');
                 if (allFilter) setInventoryFilter(allFilter);
                 refreshInventory();
+            } else if (screenId === 'analytics' && document.getElementById('analytics')?.classList.contains('active')) {
+                renderAdminViews();
+                animateAnalyticsMetrics();
             }
         };
     }
