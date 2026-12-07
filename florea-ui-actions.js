@@ -2119,10 +2119,15 @@ window.FloreaCatalogReady = new Promise(resolve => {
                 const allFilter = document.querySelector('#order-management [data-ui-action="order-filter"][data-filter="all"]');
                 if (allFilter) setOrderFilter(allFilter);
                 refreshAdminOrders();
-            } else if (screenId === 'inventory-control') {
+            } else if (screenId === 'inventory-control' && document.getElementById('inventory-control')?.classList.contains('active')) {
                 const allFilter = document.querySelector('#inventory-category-filters [data-filter="all"]');
                 if (allFilter) setInventoryFilter(allFilter);
                 refreshInventory();
+            } else if (screenId === 'customer-management' && document.getElementById('customer-management')?.classList.contains('active')) {
+                const search = document.getElementById('admin-customer-search');
+                if (search) search.value = '';
+                renderAdminViews();
+                refreshAdminOrders();
             } else if (screenId === 'analytics' && document.getElementById('analytics')?.classList.contains('active')) {
                 renderAdminViews();
                 animateAnalyticsMetrics();
