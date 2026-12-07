@@ -1,12 +1,19 @@
-const installButton = document.getElementById('install-app-button');
 const installDialog = document.getElementById('install-app-dialog');
 const installIntro = document.getElementById('install-app-intro');
 const installSteps = document.getElementById('install-app-steps');
 const installNote = document.getElementById('install-app-note');
 const closeInstallDialog = document.querySelector('.install-app-dialog__close');
+const installConfirm = document.getElementById('install-app-confirm');
+const installLater = document.getElementById('install-app-later');
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /android/i.test(navigator.userAgent);
+const isCustomerView = window.location.pathname === '/' ||
+    /^\/menu\/?$/.test(window.location.pathname) ||
+    new URLSearchParams(window.location.search).get('view') === 'customer';
+const installPromptShownKey = 'florea-install-prompt-shown';
 let deferredInstallPrompt = null;
+let automaticPromptShown = false;
 
 if ('serviceWorker' in navigator && window.isSecureContext) {
     let hasController = Boolean(navigator.serviceWorker.controller);
@@ -39,40 +46,31 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
         });
 }
 
-if (installButton && installDialog && installIntro && installSteps && installNote && closeInstallDialog) {
+if (installDialog && installIntro && installSteps && installNote && closeInstallDialog && installConfirm && installLater) {
     const isInstalled = () =>
-        window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        navigator.standalone === true;
 
-    if (isInstalled()) {
-        installButton.hidden = true;
-    } else {
-        installButton.hidden = false;
-    }
-
-    window.addEventListener('beforeinstallprompt', event => {
-        event.preventDefault();
-        deferredInstallPrompt = event;
-        installButton.hidden = false;
-    });
-
-    window.addEventListener('appinstalled', () => {
-        deferredInstallPrompt = null;
-        installButton.hidden = true;
-    });
-
-    installButton.addEventListener('click', async () => {
-        if (deferredInstallPrompt) {
-            const promptEvent = deferredInstallPrompt;
-            deferredInstallPrompt = null;
-            await promptEvent.prompt();
-            const { outcome } = await promptEvent.userChoice;
-            if (outcome === 'accepted') installButton.hidden = true;
-            return;
+    const hasSeenAutomaticPrompt = () => {
+        try {
+            return sessionStorage.getItem(installPromptShownKey) === 'true';
+        } catch (error) {
+            console.warn('Unable to check whether the install prompt was already shown.', error);
+            return automaticPromptShown;
         }
+    };
 
-        const intro = isIOS
-            ? 'Add Floréa to your Home Screen for quick access:'
-            : 'Install Floréa on your device for quick access:';
+    const markAutomaticPromptShown = () => {
+        automaticPromptShown = true;
+        try {
+            sessionStorage.setItem(installPromptShownKey, 'true');
+        } catch (error) {
+            console.warn('Unable to remember that the install prompt was shown.', error);
+        }
+    };
+
+    const setInstallInstructions = () => {
         const steps = isIOS
             ? [
                 'Open this page in Safari.',
@@ -81,24 +79,82 @@ if (installButton && installDialog && installIntro && installSteps && installNot
             ]
             : [
                 'Open your browser menu.',
-                'Choose Install app or Add to Home screen.'
+                'Choose Install app or Add to Home screen.',
+                'Confirm to add Floréa to your device.'
             ];
-        const note = isIOS
-            ? 'If this page opened inside another app, open it in Safari first.'
-            : 'The exact option name may vary by browser.';
-
-        installIntro.textContent = intro;
+        installIntro.textContent = isIOS
+            ? 'Add Floréa to your Home Screen for quick access:'
+            : 'Install Floréa on your device for quick access:';
         installSteps.replaceChildren(...steps.map(step => {
             const item = document.createElement('li');
             item.textContent = step;
             return item;
         }));
-        installNote.textContent = note;
+        installSteps.hidden = false;
+        installNote.textContent = isIOS
+            ? 'If this page opened inside another app, open it in Safari first.'
+            : 'The exact option name may vary by browser.';
+        installNote.hidden = false;
+        installConfirm.hidden = true;
+    };
+
+    const setNativeInstallPrompt = () => {
+        installIntro.textContent = 'Install Floréa for quick access to the menu and ordering.';
+        installSteps.replaceChildren();
+        installSteps.hidden = true;
+        installNote.hidden = true;
+        installConfirm.hidden = false;
+    };
+
+    const showAutomaticPrompt = () => {
+        if (!isCustomerView || isInstalled() || installDialog.open || hasSeenAutomaticPrompt()) return;
+        markAutomaticPromptShown();
+        if (deferredInstallPrompt) setNativeInstallPrompt();
+        else setInstallInstructions();
         installDialog.showModal();
+    };
+
+    window.addEventListener('beforeinstallprompt', event => {
+        if (!isCustomerView) return;
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        setNativeInstallPrompt();
+        if (!isInstalled() && !installDialog.open && !hasSeenAutomaticPrompt()) {
+            showAutomaticPrompt();
+        }
     });
 
+    window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (installDialog.open) installDialog.close();
+    });
+
+    installConfirm.addEventListener('click', async () => {
+        const promptEvent = deferredInstallPrompt;
+        if (!promptEvent) return;
+        deferredInstallPrompt = null;
+        installConfirm.disabled = true;
+        try {
+            await promptEvent.prompt();
+            await promptEvent.userChoice;
+            installDialog.close();
+        } catch (error) {
+            console.error('Unable to start the Floréa app installation.', error);
+            setInstallInstructions();
+        } finally {
+            installConfirm.disabled = false;
+        }
+    });
+
+    installLater.addEventListener('click', () => installDialog.close());
     closeInstallDialog.addEventListener('click', () => installDialog.close());
     installDialog.addEventListener('click', event => {
         if (event.target === installDialog) installDialog.close();
     });
+
+    if (isCustomerView && !isInstalled() && (isIOS || isAndroid || window.matchMedia('(pointer: coarse)').matches)) {
+        window.addEventListener('DOMContentLoaded', () => {
+            window.setTimeout(showAutomaticPrompt, 700);
+        }, { once: true });
+    }
 }

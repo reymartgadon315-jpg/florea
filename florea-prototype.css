@@ -2053,42 +2053,40 @@
             cursor: pointer;
         }
 
-        .install-app-button {
-            display: none;
-            width: max-content;
-            max-width: 100%;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            min-height: 40px;
-            margin: 10px auto 0;
-            padding: 0 14px;
-            border: 1px solid #D8C7AE;
+        .install-app-confirm,
+        .install-app-later {
+            min-height: 46px;
+            padding: 10px 16px;
+            border: 0;
             border-radius: 999px;
-            background: #F2E9D9;
-            color: #49301D;
-            font-family: 'Poppins', Arial, sans-serif;
-            font-size: 12px;
-            font-weight: 700;
-            box-shadow: 0 3px 10px rgba(73, 48, 29, .10);
+            font: 700 14px var(--font-nav);
+            cursor: pointer;
         }
 
-        .install-app-button__icon {
-            width: 18px;
-            height: 18px;
-            flex: 0 0 18px;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 1.8;
-            stroke-linecap: round;
-            stroke-linejoin: round;
+        .install-app-confirm {
+            background: #6B3E1E;
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(73, 48, 29, .16);
         }
 
-        .install-app-button[hidden] {
+        .install-app-confirm[hidden] {
             display: none !important;
         }
 
-        .install-app-button:focus-visible,
+        .install-app-later {
+            border: 1px solid var(--line);
+            background: var(--cream);
+            color: var(--ink);
+        }
+
+        .install-app-dialog__actions {
+            display: grid;
+            gap: 10px;
+            padding: 0 20px 20px;
+        }
+
+        .install-app-confirm:focus-visible,
+        .install-app-later:focus-visible,
         .install-app-dialog__close:focus-visible {
             outline: 2px solid var(--gold);
             outline-offset: 3px;
@@ -2162,6 +2160,10 @@
             padding: 20px;
             font-size: 14px;
             line-height: 1.55;
+        }
+
+        .install-app-dialog__content [hidden] {
+            display: none !important;
         }
 
         .install-app-dialog__content ol {
@@ -2961,14 +2963,6 @@
             }
         }
 
-            @media (max-width: 900px) {
-                body.customer-view #qr-landing.screen.active .install-app-button {
-                    display: flex;
-                    width: max-content;
-                    margin-left: 0;
-                    margin-right: auto;
-                }
-            }
 .order-items {
     font-size: 12px;
     background: rgba(255, 255, 255, .5);
@@ -11763,8 +11757,7 @@ body.staff-portal-view #cashier-login .staff-login-panel .cashier-login-card {
         font-size: 17px;
     }
 
-    body.customer-view #qr-landing #customer-name-continue,
-    body.customer-view #qr-landing .install-app-button {
+    body.customer-view #qr-landing #customer-name-continue {
         box-sizing: border-box;
         width: 100%;
         max-width: none;
