@@ -2246,12 +2246,12 @@ function getDrinkSizePrices(product, category) {
     };
 }
 
-function addCatalogProductToCart(productName, category) {
+function addCatalogProductToCart(productName, category, sourceElement) {
     const product = (PRODUCTS[category] || []).find(item => item.n === productName);
     if (!product || getCustomerProductStock(product).outOfStock || typeof window.addToCart !== 'function') return;
 
     if (!DRINK_CATEGORIES.includes(category)) {
-        window.addToCart(product.n, product.p, 1, {}, false);
+        window.addToCart(product.n, product.p, 1, {}, false, sourceElement);
         return;
     }
 
@@ -2266,7 +2266,7 @@ function addCatalogProductToCart(productName, category) {
         drinkCategory: category,
         drinkSize,
         ...(HOT_DRINK_CATEGORIES.includes(category) ? { drinkTemperature: 'Iced' } : {})
-    }, false);
+    }, false, sourceElement);
 }
 
 function renderCatalogQuickAddButton(product, category) {
@@ -2291,7 +2291,7 @@ document.addEventListener('click', event => {
     event.preventDefault();
     event.stopPropagation();
     if (quickAddButton.disabled) return;
-    addCatalogProductToCart(quickAddButton.dataset.productName, quickAddButton.dataset.productCategory);
+    addCatalogProductToCart(quickAddButton.dataset.productName, quickAddButton.dataset.productCategory, quickAddButton);
 }, true);
 
 function formatProductPrice(price) {

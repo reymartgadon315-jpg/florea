@@ -540,7 +540,7 @@
                                 A thoughtful Floréa favorite, made to brighten your day.
                             </p>
 
-                            <button id="add-to-selection-btn" class="btn btn-primary btn-block" style="margin-top:18px;" onclick="const selected = window.selectedProduct || { n: 'Americano', p: '₱ 79.00' }; addToCart(selected.n || selected.name || 'Americano', getSelectedProductPrice(), 1, getProductCustomizations());">Add to Cart</button>
+                            <button id="add-to-selection-btn" class="btn btn-primary btn-block" style="margin-top:18px;" onclick="const selected = window.selectedProduct || { n: 'Americano', p: '₱ 79.00' }; addToCart(selected.n || selected.name || 'Americano', getSelectedProductPrice(), 1, getProductCustomizations(), true, this);">Add to Cart</button>
                         </div>
                     </section>
 
@@ -1736,6 +1736,56 @@
             const restoredCustomerSession = isPublicCustomerView ?
                 window.FloreaCustomerSession.read() : {};
 
+            function animateProductToCart(sourceElement, onComplete) {
+                if (!sourceElement || typeof Element.prototype.animate !== 'function' ||
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+
+                const sourceImage = sourceElement.closest('.customer-catalog-card')?.querySelector('img') ||
+                    document.querySelector('#product-thumb img');
+                const cartButton = document.getElementById('customer-cart-button');
+                const cartIcon = cartButton?.querySelector('.customer-cart-button__icon');
+                if (!sourceImage || !cartIcon || !cartButton || cartButton.hidden) return false;
+
+                const sourceRect = sourceImage.getBoundingClientRect();
+                const targetRect = cartIcon.getBoundingClientRect();
+                if (!sourceRect.width || !sourceRect.height || !targetRect.width || !targetRect.height) return false;
+
+                const image = document.createElement('img');
+                image.src = sourceImage.currentSrc || sourceImage.src;
+                image.alt = '';
+                image.setAttribute('aria-hidden', 'true');
+                image.style.cssText = `position:fixed;z-index:1101;left:${sourceRect.left}px;top:${sourceRect.top}px;width:${sourceRect.width}px;height:${sourceRect.height}px;object-fit:contain;pointer-events:none;`;
+                document.body.appendChild(image);
+
+                const translateX = targetRect.left + targetRect.width / 2 - (sourceRect.left + sourceRect.width / 2);
+                const translateY = targetRect.top + targetRect.height / 2 - (sourceRect.top + sourceRect.height / 2);
+                const scale = Math.min(0.24, targetRect.width / sourceRect.width);
+                const cartPulse = cartIcon.animate([
+                    { transform: 'scale(1)' },
+                    { transform: 'scale(1.16)' },
+                    { transform: 'scale(1)' }
+                ], { duration: 180, delay: 300, easing: 'ease-out' });
+                const animation = image.animate([
+                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                    { transform: `translate(${translateX}px, ${translateY}px) scale(${scale})`, opacity: 0 }
+                ], {
+                    duration: 420,
+                    easing: 'cubic-bezier(0.42, 0, 0.58, 1)',
+                    fill: 'forwards'
+                });
+
+                animation.onfinish = () => {
+                    image.remove();
+                    if (onComplete) cartPulse.onfinish = onComplete;
+                };
+                animation.oncancel = () => {
+                    image.remove();
+                    cartPulse.cancel();
+                    if (onComplete) onComplete();
+                };
+                return true;
+            }
+
             function restoreCustomerItems(items) {
                 if (!Array.isArray(items)) {
                     if (items !== undefined && items !== null) {
@@ -2131,7 +2181,7 @@
                 checkCustomerOrderStatus();
             }
 
-            function addToCart(itemName, price, quantity = 1, customizations = {}, navigateToSelection = true) {
+            function addToCart(itemName, price, quantity = 1, customizations = {}, navigateToSelection = true, sourceElement = null) {
                 const menuProduct = Object.values(window.FloreaProducts || {}).flat().find(product => product.n === itemName);
                 const stock = menuProduct && window.getCustomerProductStock ?
                     window.getCustomerProductStock(menuProduct) :
@@ -2194,7 +2244,9 @@
                 }
 
                 renderCart();
-                if (navigateToSelection) go('selection');
+                const shouldNavigate = navigateToSelection ? () => go('selection') : null;
+                const isAnimating = animateProductToCart(sourceElement, shouldNavigate);
+                if (shouldNavigate && !isAnimating) shouldNavigate();
             }
 
             function getDrinkOptionLabel(item) {
