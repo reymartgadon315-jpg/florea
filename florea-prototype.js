@@ -437,7 +437,7 @@
         function renderFeaturedToday() {
             const container = document.querySelector('#qr-landing .customer-featured-items');
             const fullMenu = document.getElementById('customer-full-menu-grid');
-            if (!container || !fullMenu) return;
+            if (!container && !fullMenu) return;
 
             const products = CUSTOMER_CATALOG_ORDER.flatMap(category =>
                 (PRODUCTS[category] || []).map(product => ({ category, product }))
@@ -460,8 +460,8 @@
                     item.category === category && item.product.n !== 'Strawberry Coffee'
                 ))
                 .filter(Boolean);
-            container.innerHTML = renderCards(featuredProducts);
-            fullMenu.innerHTML = renderCards(products);
+            if (container) container.innerHTML = renderCards(featuredProducts);
+            if (fullMenu) fullMenu.innerHTML = renderCards(products);
         }
 
         renderFeaturedToday();
