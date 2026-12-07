@@ -8,6 +8,9 @@ const installLater = document.getElementById('install-app-later');
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isAndroid = /android/i.test(navigator.userAgent);
+const isAndroidChrome = isAndroid &&
+    /Chrome\/\d+/i.test(navigator.userAgent) &&
+    !/(?:\bwv\b|MiuiBrowser|UCBrowser|SamsungBrowser|EdgA|OPR|DuckDuckGo)/i.test(navigator.userAgent);
 const isCustomerView = window.location.pathname === '/' ||
     /^\/menu\/?$/.test(window.location.pathname) ||
     new URLSearchParams(window.location.search).get('view') === 'customer';
@@ -103,6 +106,16 @@ if (installDialog && installIntro && installSteps && installNote && closeInstall
         installSteps.replaceChildren();
         installSteps.hidden = true;
         installNote.hidden = true;
+        installConfirm.textContent = 'Install app';
+        installConfirm.hidden = false;
+    };
+
+    const setAndroidInstallFallback = () => {
+        installIntro.textContent = 'Tap below to open Floréa in Chrome and continue installation.';
+        installSteps.replaceChildren();
+        installSteps.hidden = true;
+        installNote.hidden = true;
+        installConfirm.textContent = 'Install app';
         installConfirm.hidden = false;
     };
 
@@ -110,6 +123,7 @@ if (installDialog && installIntro && installSteps && installNote && closeInstall
         if (!isCustomerView || isInstalled() || installDialog.open || hasSeenAutomaticPrompt()) return;
         markAutomaticPromptShown();
         if (deferredInstallPrompt) setNativeInstallPrompt();
+        else if (isAndroid) setAndroidInstallFallback();
         else setInstallInstructions();
         installDialog.showModal();
     };
@@ -131,7 +145,16 @@ if (installDialog && installIntro && installSteps && installNote && closeInstall
 
     installConfirm.addEventListener('click', async () => {
         const promptEvent = deferredInstallPrompt;
-        if (!promptEvent) return;
+        if (!promptEvent) {
+            if (isAndroid && !isAndroidChrome) {
+                const currentUrl = new URL(window.location.href);
+                const chromeIntent = `intent://${currentUrl.host}${currentUrl.pathname}${currentUrl.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(currentUrl.href)};end`;
+                window.location.assign(chromeIntent);
+            } else {
+                setInstallInstructions();
+            }
+            return;
+        }
         deferredInstallPrompt = null;
         installConfirm.disabled = true;
         try {
