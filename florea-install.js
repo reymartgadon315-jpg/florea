@@ -15,9 +15,7 @@ const isAndroidChrome = isAndroid &&
 const isCustomerView = window.location.pathname === '/' ||
     /^\/menu\/?$/.test(window.location.pathname) ||
     new URLSearchParams(window.location.search).get('view') === 'customer';
-const installPromptShownKey = 'florea-install-prompt-shown';
 let deferredInstallPrompt = null;
-let automaticPromptShown = false;
 
 if ('serviceWorker' in navigator && window.isSecureContext) {
     let hasController = Boolean(navigator.serviceWorker.controller);
@@ -56,24 +54,6 @@ if (installDialog && installIntro && installSteps && installNote && closeInstall
         window.matchMedia('(display-mode: fullscreen)').matches ||
         navigator.standalone === true;
 
-    const hasSeenAutomaticPrompt = () => {
-        try {
-            return sessionStorage.getItem(installPromptShownKey) === 'true';
-        } catch (error) {
-            console.warn('Unable to check whether the install prompt was already shown.', error);
-            return automaticPromptShown;
-        }
-    };
-
-    const markAutomaticPromptShown = () => {
-        automaticPromptShown = true;
-        try {
-            sessionStorage.setItem(installPromptShownKey, 'true');
-        } catch (error) {
-            console.warn('Unable to remember that the install prompt was shown.', error);
-        }
-    };
-
     const setInstallInstructions = () => {
         const steps = isIOS
             ? [
@@ -111,36 +91,56 @@ if (installDialog && installIntro && installSteps && installNote && closeInstall
         installConfirm.hidden = false;
     };
 
-    const setAndroidInstallFallback = () => {
-        installIntro.textContent = 'Tap below to open Floréa in Chrome and continue installation.';
-        installSteps.replaceChildren();
-        installSteps.hidden = true;
-        installNote.hidden = true;
-        installConfirm.textContent = 'Install app';
-        installConfirm.hidden = false;
-    };
-
     const configureInstallDialog = () => {
         if (deferredInstallPrompt) setNativeInstallPrompt();
-        else if (isAndroid) setAndroidInstallFallback();
         else setInstallInstructions();
     };
 
-    const showAutomaticPrompt = () => {
-        if (!isCustomerView || isInstalled() || installDialog.open || hasSeenAutomaticPrompt()) return;
-        markAutomaticPromptShown();
+    const openChromeForInstall = () => {
+        const currentUrl = new URL(window.location.href);
+        const chromeIntent = `intent://${currentUrl.host}${currentUrl.pathname}${currentUrl.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(currentUrl.href)};end`;
+        window.location.assign(chromeIntent);
+    };
+
+    const requestNativeInstall = async button => {
+        const promptEvent = deferredInstallPrompt;
+        if (!promptEvent) return false;
+        deferredInstallPrompt = null;
+        button.disabled = true;
+        try {
+            await promptEvent.prompt();
+            const choice = await promptEvent.userChoice;
+            if (installDialog.open) installDialog.close();
+            return choice.outcome === 'accepted';
+        } catch (error) {
+            console.error('Unable to start the Floréa app installation.', error);
+            configureInstallDialog();
+            if (!installDialog.open) installDialog.showModal();
+            return false;
+        } finally {
+            button.disabled = false;
+        }
+    };
+
+    const beginInstall = async button => {
+        if (isInstalled()) return;
+        if (deferredInstallPrompt) {
+            await requestNativeInstall(button);
+            return;
+        }
+        if (isAndroid && !isAndroidChrome) {
+            openChromeForInstall();
+            return;
+        }
         configureInstallDialog();
-        installDialog.showModal();
+        if (!installDialog.open) installDialog.showModal();
     };
 
     window.addEventListener('beforeinstallprompt', event => {
         if (!isCustomerView) return;
         event.preventDefault();
         deferredInstallPrompt = event;
-        setNativeInstallPrompt();
-        if (!isInstalled() && !installDialog.open && !hasSeenAutomaticPrompt()) {
-            showAutomaticPrompt();
-        }
+        if (installDialog.open) setNativeInstallPrompt();
     });
 
     window.addEventListener('appinstalled', () => {
@@ -152,36 +152,12 @@ if (installDialog && installIntro && installSteps && installNote && closeInstall
     if (installShortcut && isCustomerView) {
         installShortcut.hidden = isInstalled();
         installShortcut.addEventListener('click', () => {
-            if (isInstalled()) return;
-            configureInstallDialog();
-            if (!installDialog.open) installDialog.showModal();
+            beginInstall(installShortcut);
         });
     }
 
-    installConfirm.addEventListener('click', async () => {
-        const promptEvent = deferredInstallPrompt;
-        if (!promptEvent) {
-            if (isAndroid && !isAndroidChrome) {
-                const currentUrl = new URL(window.location.href);
-                const chromeIntent = `intent://${currentUrl.host}${currentUrl.pathname}${currentUrl.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(currentUrl.href)};end`;
-                window.location.assign(chromeIntent);
-            } else {
-                setInstallInstructions();
-            }
-            return;
-        }
-        deferredInstallPrompt = null;
-        installConfirm.disabled = true;
-        try {
-            await promptEvent.prompt();
-            await promptEvent.userChoice;
-            installDialog.close();
-        } catch (error) {
-            console.error('Unable to start the Floréa app installation.', error);
-            setInstallInstructions();
-        } finally {
-            installConfirm.disabled = false;
-        }
+    installConfirm.addEventListener('click', () => {
+        beginInstall(installConfirm);
     });
 
     installLater.addEventListener('click', () => installDialog.close());
@@ -189,10 +165,4 @@ if (installDialog && installIntro && installSteps && installNote && closeInstall
     installDialog.addEventListener('click', event => {
         if (event.target === installDialog) installDialog.close();
     });
-
-    if (isCustomerView && !isInstalled() && (isIOS || isAndroid || window.matchMedia('(pointer: coarse)').matches)) {
-        window.addEventListener('DOMContentLoaded', () => {
-            window.setTimeout(showAutomaticPrompt, 700);
-        }, { once: true });
-    }
 }
