@@ -12314,3 +12314,63 @@ html.is-pull-refresh-refreshing .pull-refresh-indicator__icon {
         transition: none;
     }
 }
+
+body.admin-view {
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: "lnum" 1, "tnum" 1;
+}
+
+body.admin-view .admin-content .kpi .value {
+    font-family: var(--font-body);
+    font-weight: 800;
+    letter-spacing: -.025em;
+}
+
+.admin-number-roll {
+    display: inline-block;
+    white-space: pre;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.admin-number-roll__visual {
+    white-space: inherit;
+}
+
+.admin-number-roll__digit {
+    display: inline-block;
+    height: 1.1em;
+    overflow: hidden;
+    vertical-align: -.08em;
+}
+
+.admin-number-roll__reel {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.admin-number-roll__reel > span {
+    display: block;
+    height: 1.1em;
+    line-height: 1.1em;
+}
+
+.admin-number-roll__spoken {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-number-roll__reel {
+        transition: none;
+    }
+}

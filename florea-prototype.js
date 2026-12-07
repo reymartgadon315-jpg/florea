@@ -2717,6 +2717,215 @@ window.setInterval(() => {
 }, 5000);
 
 (() => {
+    if (!document.body || !('MutationObserver' in window)) return;
+
+    const adminNumberRegions = [
+        '.admin-content .kpi',
+        '.admin-content .card',
+        '.admin-content .card-soft',
+        '.admin-content table tbody',
+        '.admin-topbar',
+        '.admin-notification-count'
+    ].join(', ');
+    const previousTextByParent = new WeakMap();
+    const htmlNamespace = 'http://www.w3.org/1999/xhtml';
+    const numberPattern = /[+-]?\d[\d,]*(?:\.\d+)?/g;
+    let activeAdminScreen = null;
+    let pendingScreen = null;
+    let scanFrame = 0;
+
+    function parseNumber(token) {
+        const value = Number(token.replace(/,/g, ''));
+        return Number.isFinite(value) ? value : null;
+    }
+
+    function appendRollingToken(visual, token, previousToken) {
+        const previousDigits = previousToken.match(/\d/g) || [];
+        const currentDigits = token.match(/\d/g) || [];
+        const previousNumber = parseNumber(previousToken);
+        const currentNumber = parseNumber(token);
+        const rollsForward = previousNumber === null ||
+            currentNumber === null ||
+            currentNumber >= previousNumber;
+        let hasMotion = false;
+        let maxDelay = 0;
+        let digitIndex = 0;
+
+        Array.from(token).forEach(character => {
+            if (!/\d/.test(character)) {
+                visual.appendChild(document.createTextNode(character));
+                return;
+            }
+
+            const digit = Number(character);
+            const placeFromRight = currentDigits.length - digitIndex - 1;
+            const previousDigit = Number(
+                previousDigits[previousDigits.length - placeFromRight - 1] || 0
+            );
+            const sequence = [previousDigit];
+            let rollingDigit = previousDigit;
+
+            while (rollingDigit !== digit && sequence.length < 10) {
+                rollingDigit = (rollingDigit + (rollsForward ? 1 : 9)) % 10;
+                sequence.push(rollingDigit);
+            }
+
+            const digitWindow = document.createElement('span');
+            digitWindow.className = 'admin-number-roll__digit';
+            const reel = document.createElement('span');
+            reel.className = 'admin-number-roll__reel';
+            sequence.forEach(value => {
+                const item = document.createElement('span');
+                item.textContent = String(value);
+                reel.appendChild(item);
+            });
+
+            const finalOffset = sequence.length > 1
+                ? `translateY(-${(sequence.length - 1) / sequence.length * 100}%)`
+                : 'translateY(0)';
+            if (sequence.length > 1) {
+                hasMotion = true;
+                const delay = placeFromRight * 100;
+                maxDelay = Math.max(maxDelay, delay);
+                reel.style.transform = 'translateY(0)';
+                reel.style.transitionDelay = `${delay}ms`;
+                requestAnimationFrame(() => {
+                    if (reel.isConnected) reel.style.transform = finalOffset;
+                });
+            } else {
+                reel.style.transform = finalOffset;
+            }
+
+            digitWindow.appendChild(reel);
+            visual.appendChild(digitWindow);
+            digitIndex += 1;
+        });
+        return { hasMotion, maxDelay };
+    }
+
+    function animateTextNode(textNode) {
+        const parent = textNode.parentElement;
+        const text = textNode.nodeValue || '';
+        if (!parent || !text || text.length > 80) return;
+
+        const previousText = previousTextByParent.get(parent) || '';
+        if (previousText === text) return;
+        previousTextByParent.set(parent, text);
+
+        const currentTokens = Array.from(text.matchAll(numberPattern));
+        if (!currentTokens.length ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const previousTokens = previousText.match(numberPattern) || [];
+        const wrapper = document.createElement('span');
+        wrapper.className = 'admin-number-roll';
+        const visual = document.createElement('span');
+        visual.className = 'admin-number-roll__visual';
+        visual.setAttribute('aria-hidden', 'true');
+        let cursor = 0;
+        let maxDelay = 0;
+        let hasMotion = false;
+
+        currentTokens.forEach((match, tokenIndex) => {
+            const token = match[0];
+            const tokenStart = match.index;
+            visual.appendChild(document.createTextNode(text.slice(cursor, tokenStart)));
+            const animation = appendRollingToken(visual, token, previousTokens[tokenIndex] || '');
+            maxDelay = Math.max(maxDelay, animation.maxDelay);
+            hasMotion = hasMotion || animation.hasMotion;
+            cursor = tokenStart + token.length;
+        });
+        if (!hasMotion) return;
+        visual.appendChild(document.createTextNode(text.slice(cursor)));
+
+        const spoken = document.createElement('span');
+        spoken.className = 'admin-number-roll__spoken';
+        spoken.textContent = text;
+        wrapper.append(visual, spoken);
+        parent.replaceChild(wrapper, textNode);
+        window.setTimeout(() => {
+            if (wrapper.isConnected) {
+                wrapper.replaceWith(document.createTextNode(text));
+            }
+        }, maxDelay + 760);
+    }
+
+    function scanAdminScreen(screen) {
+        if (!screen ||
+            !screen.isConnected ||
+            !screen.matches('.screen.active') ||
+            !document.body.classList.contains('admin-view')) return;
+
+        const walker = document.createTreeWalker(screen, NodeFilter.SHOW_TEXT);
+        let textNode;
+        while ((textNode = walker.nextNode())) {
+            const parent = textNode.parentElement;
+            if (!parent ||
+                parent.namespaceURI !== htmlNamespace ||
+                !/\d/.test(textNode.nodeValue || '') ||
+                parent.closest('.admin-number-roll, input, select, textarea, button, script, style, [aria-hidden="true"]') ||
+                !parent.closest(adminNumberRegions)) continue;
+            animateTextNode(textNode);
+        }
+    }
+
+    function scheduleScan(screen) {
+        if (!screen) return;
+        pendingScreen = screen;
+        if (scanFrame) return;
+
+        scanFrame = requestAnimationFrame(() => {
+            scanFrame = 0;
+            const screenToScan = pendingScreen;
+            pendingScreen = null;
+            scanAdminScreen(screenToScan);
+        });
+    }
+
+    const contentObserver = new MutationObserver(() => scheduleScan(activeAdminScreen));
+    const screenObserver = new MutationObserver(records => {
+        const screenChanged = records.some(record =>
+            record.target === document.body || record.target.matches?.('.screen')
+        );
+        if (!screenChanged) return;
+
+        const nextAdminScreen = document.body.classList.contains('admin-view')
+            ? document.querySelector('.screen.active')
+            : null;
+        if (nextAdminScreen !== activeAdminScreen) {
+            contentObserver.disconnect();
+            activeAdminScreen = nextAdminScreen;
+            if (activeAdminScreen) {
+                contentObserver.observe(activeAdminScreen, {
+                    childList: true,
+                    characterData: true,
+                    subtree: true
+                });
+            }
+        }
+        scheduleScan(activeAdminScreen);
+    });
+
+    screenObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class'],
+        subtree: true
+    });
+
+    if (document.body.classList.contains('admin-view')) {
+        activeAdminScreen = document.querySelector('.screen.active');
+        if (activeAdminScreen) {
+            contentObserver.observe(activeAdminScreen, {
+                childList: true,
+                characterData: true,
+                subtree: true
+            });
+        }
+        scheduleScan(activeAdminScreen);
+    }
+})();
+
+(() => {
     const pullThreshold = 100;
     const pullResistance = 0.35;
     const content = document.querySelector('.stage-wrap');
