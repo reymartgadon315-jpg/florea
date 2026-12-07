@@ -5,6 +5,7 @@ const installNote = document.getElementById('install-app-note');
 const closeInstallDialog = document.querySelector('.install-app-dialog__close');
 const installConfirm = document.getElementById('install-app-confirm');
 const installLater = document.getElementById('install-app-later');
+const installShortcut = document.getElementById('customer-install-app');
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isAndroid = /android/i.test(navigator.userAgent);
@@ -119,12 +120,16 @@ if (installDialog && installIntro && installSteps && installNote && closeInstall
         installConfirm.hidden = false;
     };
 
-    const showAutomaticPrompt = () => {
-        if (!isCustomerView || isInstalled() || installDialog.open || hasSeenAutomaticPrompt()) return;
-        markAutomaticPromptShown();
+    const configureInstallDialog = () => {
         if (deferredInstallPrompt) setNativeInstallPrompt();
         else if (isAndroid) setAndroidInstallFallback();
         else setInstallInstructions();
+    };
+
+    const showAutomaticPrompt = () => {
+        if (!isCustomerView || isInstalled() || installDialog.open || hasSeenAutomaticPrompt()) return;
+        markAutomaticPromptShown();
+        configureInstallDialog();
         installDialog.showModal();
     };
 
@@ -140,8 +145,18 @@ if (installDialog && installIntro && installSteps && installNote && closeInstall
 
     window.addEventListener('appinstalled', () => {
         deferredInstallPrompt = null;
+        if (installShortcut) installShortcut.hidden = true;
         if (installDialog.open) installDialog.close();
     });
+
+    if (installShortcut && isCustomerView) {
+        installShortcut.hidden = isInstalled();
+        installShortcut.addEventListener('click', () => {
+            if (isInstalled()) return;
+            configureInstallDialog();
+            if (!installDialog.open) installDialog.showModal();
+        });
+    }
 
     installConfirm.addEventListener('click', async () => {
         const promptEvent = deferredInstallPrompt;

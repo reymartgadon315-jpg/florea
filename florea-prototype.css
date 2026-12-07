@@ -7685,6 +7685,39 @@ body.customer-view #qr-landing #customer-name-continue {
     box-shadow: 1px 3px 6px rgba(50, 25, 8, .25);
 }
 
+body.customer-view #qr-landing #customer-install-app {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 360px;
+    min-height: 48px;
+    margin: 8px auto 0;
+    padding: 12px 18px;
+    border: 1px solid #B7A58E;
+    border-radius: 999px;
+    background: #F7F1E8;
+    color: #5A371B;
+    font: 600 15px var(--font-nav);
+    cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+body.customer-view #qr-landing #customer-install-app:hover {
+    border-color: #8F755C;
+    background: #EFE5D6;
+}
+
+body.customer-view #qr-landing #customer-install-app:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+body.customer-view #qr-landing #customer-install-app[hidden] {
+    display: none !important;
+}
+
 body.customer-view #qr-landing .section-title h3 {
     color: #452711;
     font-family: var(--font-body);
@@ -11765,6 +11798,12 @@ body.staff-portal-view #cashier-login .staff-login-panel .cashier-login-card {
         margin: 8px 0 0 !important;
         border-radius: 999px;
         font-size: 16px;
+    }
+
+    body.customer-view #qr-landing #customer-install-app {
+        max-width: none;
+        min-height: 54px;
+        margin: 0 !important;
     }
 
     body.customer-view #qr-landing .customer-landing-footer {
