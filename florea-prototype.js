@@ -2173,6 +2173,13 @@ window.addEventListener('DOMContentLoaded', async () => {
   } finally {
     window.requestAnimationFrame(() => {
       document.documentElement.classList.remove('app-booting');
+      if (isPublicCustomerView) {
+        const initialScreen = document.querySelector('.screen.active');
+        if (initialScreen) {
+          initialScreen.classList.add('customer-entry');
+          window.setTimeout(() => initialScreen.classList.remove('customer-entry'), 1500);
+        }
+      }
     });
   }
 }, { once: true });

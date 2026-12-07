@@ -1043,6 +1043,62 @@
             will-change: auto;
         }
 
+        .screen.customer-entry:not(#qr-landing) > :first-child {
+            animation: customer-entry-arrive .64s cubic-bezier(.16, 1, .3, 1) both;
+        }
+
+        .screen.customer-entry:not(#qr-landing) > :nth-child(2) {
+            animation: customer-entry-arrive .72s cubic-bezier(.16, 1, .3, 1) 120ms both;
+        }
+
+        #qr-landing.customer-entry > .customer-brand-header {
+            animation: customer-storefront-reveal .86s cubic-bezier(.16, 1, .3, 1) both;
+            transform-origin: center top;
+        }
+
+        #qr-landing.customer-entry .customer-brand-header > div[style*="position:relative"] {
+            animation: customer-brand-content-reveal .62s cubic-bezier(.16, 1, .3, 1) 180ms both;
+        }
+
+        #qr-landing.customer-entry > .customer-landing-content {
+            animation: customer-entry-arrive .74s cubic-bezier(.16, 1, .3, 1) 220ms both;
+        }
+
+        @keyframes customer-entry-arrive {
+            from {
+                opacity: 0;
+                transform: translateY(22px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes customer-storefront-reveal {
+            from {
+                opacity: .35;
+                clip-path: inset(0 0 100% 0);
+                transform: translateY(-14px) scale(1.015);
+            }
+            to {
+                opacity: 1;
+                clip-path: inset(0 0 0 0);
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes customer-brand-content-reveal {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
         @media (max-width: 600px) {
             body.customer-view #qr-landing.screen.mobile-entry.active {
                 animation: mobile-entry-fade .7s ease-out both;
@@ -1055,6 +1111,11 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
+            .screen.customer-entry > *,
+            .screen.customer-entry .customer-brand-header > div[style*="position:relative"] {
+                animation: none !important;
+            }
+
             .screen,
             .screen *,
             .screen *::before,
@@ -11633,5 +11694,113 @@ body.staff-portal-view #cashier-login .staff-login-panel .cashier-login-card {
         min-height: 0 !important;
         max-height: calc(64dvh - 12px) !important;
         overflow-y: auto;
+    }
+}
+
+@media (min-width: 1000px) {
+    body.customer-view #qr-landing.screen.active {
+        grid-template-columns: minmax(420px, 43%) minmax(0, 57%);
+    }
+
+    body.customer-view #qr-landing .customer-brand-header {
+        padding: clamp(40px, 4vw, 76px) !important;
+    }
+
+    body.customer-view #qr-landing .customer-brand-header > div[style*="position:relative"] {
+        gap: clamp(42px, 8vh, 78px);
+        width: min(100%, 520px);
+    }
+
+    body.customer-view #qr-landing .customer-brand-header h1 {
+        font-size: clamp(38px, 3.2vw, 52px) !important;
+        line-height: 1.12;
+    }
+
+    body.customer-view #qr-landing .customer-brand-header p[style*="max-width:250px"] {
+        max-width: 400px !important;
+        font-size: 17px !important;
+        line-height: 1.65 !important;
+    }
+
+    body.customer-view #qr-landing .customer-contact-actions a {
+        font-size: 16px;
+    }
+
+    body.customer-view .customer-landing-content {
+        width: min(100%, 980px);
+        padding: clamp(32px, 4vw, 68px) !important;
+    }
+
+    body.customer-view #qr-landing .customer-landing-content .hero-banner {
+        padding: clamp(34px, 4vw, 60px);
+        border-radius: 24px;
+    }
+
+    body.customer-view #qr-landing .customer-landing-content .hero-banner h2 {
+        font-size: clamp(36px, 3.2vw, 52px) !important;
+        line-height: 1.14;
+    }
+
+    body.customer-view #qr-landing .customer-landing-content .hero-banner > p {
+        max-width: 560px !important;
+        font-size: 18px !important;
+        line-height: 1.65;
+    }
+
+    body.customer-view #qr-landing .customer-landing-content .input-wrap {
+        gap: 10px;
+        margin-top: 24px !important;
+    }
+
+    body.customer-view #qr-landing .customer-landing-content .input-wrap label {
+        font-size: 15px !important;
+    }
+
+    body.customer-view #qr-landing #customer-name-input {
+        min-height: 60px;
+        padding: 14px 18px;
+        border-radius: 14px;
+        font-size: 17px;
+    }
+
+    body.customer-view #qr-landing #customer-name-continue,
+    body.customer-view #qr-landing .install-app-button {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: none;
+        min-height: 60px;
+        margin: 8px 0 0 !important;
+        border-radius: 999px;
+        font-size: 16px;
+    }
+
+    body.customer-view #qr-landing .customer-landing-footer {
+        margin-top: 24px;
+        padding: 16px 4px;
+        font-size: 14px;
+    }
+
+    body.customer-view #qr-landing .customer-landing-footer .customer-facebook-link,
+    body.customer-view #qr-landing .customer-landing-footer .customer-instagram-link,
+    body.customer-view #qr-landing .customer-landing-footer__hours {
+        font-size: 14px;
+    }
+}
+
+@media (min-width: 1000px) and (max-width: 1279px) {
+    body.customer-view #qr-landing.screen.active {
+        grid-template-columns: minmax(360px, 40%) minmax(0, 60%);
+    }
+
+    body.customer-view #qr-landing .customer-brand-header {
+        padding: clamp(30px, 3.5vw, 44px) !important;
+    }
+
+    body.customer-view .customer-landing-content {
+        padding: clamp(26px, 3.2vw, 42px) !important;
+    }
+
+    body.customer-view #qr-landing .customer-landing-content .hero-banner {
+        padding: clamp(28px, 3.4vw, 42px);
     }
 }
