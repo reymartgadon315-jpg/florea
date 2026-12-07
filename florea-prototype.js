@@ -1061,7 +1061,7 @@ function startCustomerJourney() {
   }
   loadCustomerFavorites(true);
   updateCustomerGreeting(name);
-  go('menu-home');
+  openCatalog(null);
   loadProductRatings(false);
 }
 
@@ -1869,6 +1869,12 @@ customerNameInput?.addEventListener('input', () => {
     }
   } catch (error) {
     console.warn('Unable to retain the customer name for this session.', error);
+  }
+});
+customerNameInput?.addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    startCustomerJourney();
   }
 });
 const routePath = window.location.pathname.replace(/\/+$/, '') || '/';
