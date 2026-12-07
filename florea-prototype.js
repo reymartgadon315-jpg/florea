@@ -2410,7 +2410,7 @@ function updateProductDetailsDisplay() {
         stockEl.hidden = false;
         if (addButton) {
             addButton.disabled = stock.outOfStock;
-            addButton.textContent = stock.outOfStock ? 'Out of Stock' : 'Add to Selection';
+            addButton.textContent = stock.outOfStock ? 'Out of Stock' : 'Add to Cart';
         }
     }
     if(actualProduct) renderDrinkOptions(actualProduct, selectedProduct.category);
