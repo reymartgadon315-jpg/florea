@@ -12326,6 +12326,18 @@ body.admin-view .admin-content .kpi .value {
     letter-spacing: -.025em;
 }
 
+body.admin-view #analytics-profit-note {
+    display: block;
+    max-width: 100%;
+    margin: 6px 0 0;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: 11px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
 .admin-number-roll {
     display: inline-block;
     white-space: pre;

@@ -2115,7 +2115,11 @@ window.FloreaCatalogReady = new Promise(resolve => {
     if (typeof originalGo === 'function') {
         window.go = function(screenId) {
             originalGo(screenId);
-            if (screenId === 'inventory-control') {
+            if (screenId === 'order-management' && document.getElementById('order-management')?.classList.contains('active')) {
+                const allFilter = document.querySelector('#order-management [data-ui-action="order-filter"][data-filter="all"]');
+                if (allFilter) setOrderFilter(allFilter);
+                refreshAdminOrders();
+            } else if (screenId === 'inventory-control') {
                 const allFilter = document.querySelector('#inventory-category-filters [data-filter="all"]');
                 if (allFilter) setInventoryFilter(allFilter);
                 refreshInventory();

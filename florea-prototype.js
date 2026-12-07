@@ -2729,6 +2729,7 @@ window.setInterval(() => {
     ].join(', ');
     const previousTextByParent = new WeakMap();
     const htmlNamespace = 'http://www.w3.org/1999/xhtml';
+    const numericDisplayPattern = /^[\s#₱$€£¥\d,.:%+()\/-]+$/;
     const numberPattern = /[+-]?\d[\d,]*(?:\.\d+)?/g;
     let activeAdminScreen = null;
     let pendingScreen = null;
@@ -2812,6 +2813,7 @@ window.setInterval(() => {
         if (previousText === text) return;
         previousTextByParent.set(parent, text);
 
+        if (!numericDisplayPattern.test(text.trim())) return;
         const currentTokens = Array.from(text.matchAll(numberPattern));
         if (!currentTokens.length ||
             window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
