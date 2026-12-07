@@ -883,30 +883,17 @@
             }
         }
 
-        .screen button:active,
-        .screen .chip:active,
-        .screen [role="button"]:active,
-        .screen .card:active,
-        .screen .card-soft:active,
-        .screen .customer-featured-card:active {
+        .screen .chip:active:not(button),
+        .screen [role="button"]:active:not(button),
+        .screen .card:active:not(button),
+        .screen .card-soft:active:not(button),
+        .screen .customer-featured-card:active:not(button) {
             transform: scale(.98);
-        }
-
-        body.customer-view #customer-cart-button:active,
-        body.customer-view .install-app-dialog__close:active {
-            transform: scale(.97);
         }
 
         .screen .password-visibility-toggle:hover,
         .screen .password-visibility-toggle:active {
             transform: translateY(-50%);
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            body.customer-view #customer-cart-button,
-            body.customer-view .install-app-dialog__close {
-                transition-duration: .01ms;
-            }
         }
 
         #admin-login .staff-login-panel .cashier-login-card {
@@ -1479,7 +1466,7 @@
             box-shadow: 0 4px 10px rgba(59, 47, 42, .12);
         }
 
-        .mobile-nav .back:active {
+        .mobile-nav .back:active:not(button) {
             transform: scale(.96);
         }
 
@@ -10946,7 +10933,7 @@ body.customer-view #product-details #add-to-cart-btn:hover {
 
 body.customer-view #product-details #add-to-selection-btn:active,
 body.customer-view #product-details #add-to-cart-btn:active {
-    transform: translateY(1px) scale(.995);
+    transform: translateY(1px);
     box-shadow: 0 4px 10px rgba(117, 64, 30, .18);
 }
 
@@ -11833,5 +11820,51 @@ body.staff-portal-view #cashier-login .staff-login-panel .cashier-login-card {
 
     body.customer-view #qr-landing .customer-landing-content .hero-banner {
         padding: clamp(28px, 3.4vw, 42px);
+    }
+}
+
+body.customer-view button,
+body.admin-view button,
+body.cashier-view button {
+    scale: 1;
+    transition:
+        transform 220ms cubic-bezier(.2, .8, .2, 1),
+        scale 360ms cubic-bezier(.34, 1.56, .64, 1),
+        box-shadow 180ms ease,
+        background 180ms ease,
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        opacity 180ms ease,
+        filter 180ms ease !important;
+}
+
+body.customer-view button:not(:disabled):active,
+body.admin-view button:not(:disabled):active,
+body.cashier-view button:not(:disabled):active {
+    scale: .95 !important;
+    transition:
+        transform 90ms ease-out,
+        scale 90ms ease-out,
+        box-shadow 180ms ease,
+        background 180ms ease,
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        opacity 180ms ease,
+        filter 180ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.customer-view button,
+    body.admin-view button,
+    body.cashier-view button {
+        transition-duration: .01ms !important;
+    }
+
+    body.customer-view button:not(:disabled):active,
+    body.admin-view button:not(:disabled):active,
+    body.cashier-view button:not(:disabled):active {
+        transition-duration: .01ms !important;
     }
 }
