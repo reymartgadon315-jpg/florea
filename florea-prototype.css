@@ -12167,3 +12167,150 @@ body.customer-view #selection .selection-empty {
         font-size: 13px;
     }
 }
+
+html {
+    overscroll-behavior-y: contain;
+}
+
+.pull-refresh-indicator {
+    position: fixed;
+    z-index: 1100;
+    top: env(safe-area-inset-top, 0px);
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-50%, -140%, 0);
+    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease;
+}
+
+.pull-refresh-indicator__icon {
+    display: grid;
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+    place-items: center;
+    color: var(--gold);
+    transform: rotate(var(--pull-refresh-rotation, 0deg));
+    transition: transform 70ms linear;
+}
+
+.pull-refresh-indicator__icon svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pull-refresh-indicator__label {
+    line-height: 1;
+}
+
+html.is-pull-refresh-pulling .stage-wrap,
+html.is-pull-refresh-refreshing .stage-wrap {
+    transform: translate3d(0, var(--pull-refresh-offset, 0px), 0);
+    will-change: transform;
+}
+
+html.is-pull-refresh-pulling .stage-wrap {
+    transition: none !important;
+}
+
+html.is-pull-refresh-refreshing .stage-wrap {
+    transition: transform 140ms ease-out;
+}
+
+html.is-pull-refresh-settling .stage-wrap {
+    transform: translate3d(0, 0, 0);
+    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.is-pull-refresh-pulling .pull-refresh-indicator,
+html.is-pull-refresh-refreshing .pull-refresh-indicator {
+    opacity: 1;
+    transform: translate3d(-50%, calc(-100% + var(--pull-refresh-offset, 0px)), 0);
+}
+
+html.is-pull-refresh-pulling .pull-refresh-indicator {
+    transition: opacity 150ms ease;
+}
+
+html.is-pull-refresh-settling .pull-refresh-indicator {
+    opacity: 0;
+    transform: translate3d(-50%, -140%, 0);
+}
+
+html.is-pull-refresh-refreshing .pull-refresh-indicator__icon {
+    animation: florea-pull-refresh-spin 850ms linear infinite;
+}
+
+@keyframes florea-pull-refresh-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pull-refresh-indicator {
+        transition: none;
+    }
+
+    .pull-refresh-indicator__icon {
+        transition: none;
+    }
+
+    html.is-pull-refresh-pulling .stage-wrap,
+    html.is-pull-refresh-refreshing .stage-wrap,
+    html.is-pull-refresh-settling .stage-wrap {
+        transition: none !important;
+        will-change: auto;
+    }
+
+    html.is-pull-refresh-settling .stage-wrap {
+        transform: none !important;
+    }
+
+    html.is-pull-refresh-pulling .pull-refresh-indicator,
+    html.is-pull-refresh-refreshing .pull-refresh-indicator {
+        transform: translate3d(-50%, calc(-100% + var(--pull-refresh-offset, 0px)), 0);
+    }
+
+    html.is-pull-refresh-refreshing .pull-refresh-indicator__icon {
+        animation: none;
+        transform: none;
+    }
+}
+
+@media (max-width: 767px) {
+    html.is-pull-refresh-pulling body.customer-view #selection .selection-checkout-bar,
+    html.is-pull-refresh-refreshing body.customer-view #selection .selection-checkout-bar,
+    html.is-pull-refresh-settling body.customer-view #selection .selection-checkout-bar {
+        transform: translate3d(0, calc(0px - var(--pull-refresh-offset, 0px)), 0);
+    }
+
+    html.is-pull-refresh-settling body.customer-view #selection .selection-checkout-bar {
+        transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+    html.is-pull-refresh-settling body.customer-view #selection .selection-checkout-bar {
+        transition: none;
+    }
+}

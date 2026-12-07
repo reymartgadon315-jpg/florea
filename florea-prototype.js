@@ -2715,3 +2715,204 @@ document.addEventListener('visibilitychange', () => {
 window.setInterval(() => {
     if (document.visibilityState === 'visible') loadProductRatings(false);
 }, 5000);
+
+(() => {
+    const pullThreshold = 100;
+    const pullResistance = 0.35;
+    const content = document.querySelector('.stage-wrap');
+    if (!content) return;
+
+    const indicator = document.createElement('div');
+    indicator.className = 'pull-refresh-indicator';
+    indicator.setAttribute('role', 'status');
+    indicator.setAttribute('aria-live', 'off');
+    indicator.setAttribute('aria-atomic', 'true');
+    indicator.innerHTML = '<span class="pull-refresh-indicator__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0 2 5"></path><path d="M20 4v7h-7"></path></svg></span><span class="pull-refresh-indicator__label">Pull to refresh</span>';
+    document.body.appendChild(indicator);
+
+    const root = document.documentElement;
+    const label = indicator.querySelector('.pull-refresh-indicator__label');
+    let touchGesture = null;
+    let wheelPullDistance = 0;
+    let wheelResetTimer = null;
+    let settleTimer = null;
+    let refreshTimer = null;
+    let isPulling = false;
+    let isRefreshing = false;
+
+    function isIgnoredTarget(target) {
+        return !(target instanceof Element) ||
+            target.closest('button, a, input, select, textarea, [role="button"], [contenteditable="true"], dialog[open], .pull-refresh-indicator') !== null ||
+            document.querySelector('dialog[open]') !== null;
+    }
+
+    function isAtTopOfScrollSurface(target) {
+        if (isIgnoredTarget(target)) return false;
+
+        for (let element = target; element && element !== document.body && element !== root; element = element.parentElement) {
+            const overflowY = window.getComputedStyle(element).overflowY;
+            const canScrollVertically = /(auto|scroll|overlay)/.test(overflowY) &&
+                element.scrollHeight > element.clientHeight + 1;
+            if (canScrollVertically && element.scrollTop > 1) return false;
+        }
+
+        const pageScrollTop = Math.max(window.scrollY, root.scrollTop, document.body.scrollTop);
+        const contentTop = content.getBoundingClientRect().top + window.scrollY;
+        return pageScrollTop <= contentTop + 1;
+    }
+
+    function applyPull(distance) {
+        window.clearTimeout(settleTimer);
+        root.classList.remove('is-pull-refresh-settling');
+        isPulling = true;
+        root.classList.add('is-pull-refresh-pulling');
+
+        const progress = Math.min(Math.max(distance, 0), pullThreshold);
+        root.style.setProperty('--pull-refresh-offset', `${progress * pullResistance}px`);
+        root.style.setProperty('--pull-refresh-rotation', `${progress / pullThreshold * 180}deg`);
+        indicator.dataset.state = distance >= pullThreshold ? 'armed' : 'pulling';
+        indicator.setAttribute('aria-live', 'polite');
+        label.textContent = distance >= pullThreshold ? 'Release to refresh' : 'Pull to refresh';
+    }
+
+    function resetPull() {
+        if (!isPulling) return;
+        isPulling = false;
+        root.classList.remove('is-pull-refresh-pulling', 'is-pull-refresh-refreshing');
+        root.classList.add('is-pull-refresh-settling');
+        root.style.setProperty('--pull-refresh-offset', '0px');
+        root.style.setProperty('--pull-refresh-rotation', '0deg');
+        indicator.dataset.state = '';
+        indicator.setAttribute('aria-live', 'off');
+        label.textContent = 'Pull to refresh';
+        window.clearTimeout(settleTimer);
+        settleTimer = window.setTimeout(() => {
+            if (!isPulling && !isRefreshing) root.classList.remove('is-pull-refresh-settling');
+            settleTimer = null;
+        }, 240);
+    }
+
+    function refreshPage() {
+        if (!isPulling) return;
+        isPulling = false;
+        isRefreshing = true;
+        root.classList.remove('is-pull-refresh-pulling', 'is-pull-refresh-settling');
+        root.classList.add('is-pull-refresh-refreshing');
+        root.style.setProperty('--pull-refresh-offset', `${pullThreshold * pullResistance}px`);
+        root.style.setProperty('--pull-refresh-rotation', '360deg');
+        indicator.dataset.state = 'refreshing';
+        indicator.setAttribute('aria-live', 'polite');
+        label.textContent = 'Refreshing Floréa…';
+        window.clearTimeout(refreshTimer);
+        refreshTimer = window.setTimeout(() => window.location.reload(), 280);
+    }
+
+    function releasePull(distance) {
+        if (!isPulling) return;
+        if (distance >= pullThreshold) refreshPage();
+        else resetPull();
+    }
+
+    function removeTouchListeners() {
+        window.removeEventListener('touchmove', onTouchMove);
+        window.removeEventListener('touchend', onTouchEnd);
+        window.removeEventListener('touchcancel', onTouchCancel);
+    }
+
+    function finishTouch(cancelled = false) {
+        if (!touchGesture) return;
+        const finishedGesture = touchGesture;
+        touchGesture = null;
+        removeTouchListeners();
+        if (cancelled) resetPull();
+        else if (finishedGesture.started) releasePull(finishedGesture.distance);
+    }
+
+    function onTouchMove(event) {
+        if (!touchGesture) return;
+        if (event.touches.length !== 1) {
+            finishTouch(true);
+            return;
+        }
+
+        const touch = Array.from(event.touches).find(item => item.identifier === touchGesture.identifier);
+        if (!touch) return;
+
+        const distanceX = touch.clientX - touchGesture.startX;
+        const distanceY = touch.clientY - touchGesture.startY;
+        if (!touchGesture.started && Math.abs(distanceX) > Math.abs(distanceY) && Math.abs(distanceX) > 6) {
+            finishTouch(true);
+            return;
+        }
+        if (distanceY <= 0) {
+            if (touchGesture.started) resetPull();
+            touchGesture.started = false;
+            touchGesture.distance = 0;
+            return;
+        }
+        if (distanceY < 4 && !touchGesture.started) return;
+
+        touchGesture.started = true;
+        touchGesture.distance = distanceY;
+        if (event.cancelable) event.preventDefault();
+        applyPull(distanceY);
+    }
+
+    function onTouchEnd(event) {
+        if (!touchGesture ||
+            !Array.from(event.changedTouches).some(touch => touch.identifier === touchGesture.identifier)) return;
+        finishTouch();
+    }
+
+    function onTouchCancel() {
+        finishTouch(true);
+    }
+
+    function onTouchStart(event) {
+        if (isRefreshing) return;
+        if (touchGesture) {
+            finishTouch(true);
+            return;
+        }
+        if (event.touches.length !== 1 || !isAtTopOfScrollSurface(event.target)) return;
+
+        const touch = event.changedTouches[0] || event.touches[0];
+        touchGesture = {
+            identifier: touch.identifier,
+            startX: touch.clientX,
+            startY: touch.clientY,
+            distance: 0,
+            started: false
+        };
+        window.addEventListener('touchmove', onTouchMove, { passive: false });
+        window.addEventListener('touchend', onTouchEnd, { passive: true });
+        window.addEventListener('touchcancel', onTouchCancel, { passive: true });
+    }
+
+    function finishWheelPull() {
+        const distance = wheelPullDistance;
+        wheelPullDistance = 0;
+        window.clearTimeout(wheelResetTimer);
+        wheelResetTimer = null;
+        releasePull(distance);
+    }
+
+    function onWheel(event) {
+        if (isRefreshing || touchGesture) return;
+        if (event.deltaY >= 0 || !isAtTopOfScrollSurface(event.target)) {
+            if (wheelPullDistance > 0) finishWheelPull();
+            return;
+        }
+
+        const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE
+            ? 16
+            : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? window.innerHeight : 1;
+        wheelPullDistance += Math.abs(event.deltaY) * unit;
+        applyPull(wheelPullDistance);
+        window.clearTimeout(wheelResetTimer);
+        wheelResetTimer = window.setTimeout(finishWheelPull, 140);
+    }
+
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('wheel', onWheel, { passive: true });
+})();
