@@ -3708,6 +3708,21 @@ body.admin-view .admin-content .kpi {
     box-shadow: var(--shadow);
 }
 
+body.admin-view .admin-content .card,
+body.admin-view .admin-content .card-soft {
+    cursor: default;
+}
+
+body.admin-view .admin-content .card:hover,
+body.admin-view .admin-content .card-soft:hover,
+body.admin-view .admin-content .card:active,
+body.admin-view .admin-content .card-soft:active {
+    transform: none;
+    border-color: var(--line);
+    background: var(--paper);
+    box-shadow: var(--shadow);
+}
+
 body.admin-view .admin-content .kpi {
     padding: 18px;
 }
