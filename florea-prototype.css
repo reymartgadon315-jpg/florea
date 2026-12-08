@@ -11870,6 +11870,17 @@ body.cashier-view button:not(:disabled):active {
         filter 180ms ease !important;
 }
 
+body.cashier-view button {
+    transition-duration: 170ms !important;
+    transition-timing-function: cubic-bezier(.16, 1, .3, 1) !important;
+}
+
+body.cashier-view button:not(:disabled):active {
+    scale: .96 !important;
+    transition-duration: 90ms !important;
+    transition-timing-function: ease-out !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
     body.customer-view button,
     body.admin-view button,

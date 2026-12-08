@@ -1914,7 +1914,7 @@ document.addEventListener('submit', event => {
 let scrollRevealObserver;
 let activeScreenMutationObserver;
 let catalogScrollTop = 0;
-const scrollRevealSelector = '.card, .card-soft, .hero-banner, .section-title, .grid > *, .admin-topbar, .mobile-nav, .login-shell, tbody tr, .customer-featured-card';
+const scrollRevealSelector = '.card, .card-soft, .hero-banner, .section-title, .grid > *, .admin-topbar, .mobile-nav, .login-shell, tbody tr, .customer-featured-card, .cashier-summary-card, .cashier-order-card, .cashier-transaction-summary > div, .cashier-transaction-row, .cashier-notification-row, .cashier-customer-feedback-card';
 
 function revealScrollElements(root) {
   if (!root || !root.closest('.screen.active')) return;
